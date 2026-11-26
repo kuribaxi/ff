@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CARE-AF – Kliniskt Beslutsstöd vid Förmaksflimmer</title>
+    <!-- Tailwind CSS för modern, responsiv och stilren skandinavisk design -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Merriweather för klinisk elegans inspirerad av VISS & föreläsningsmaterialet -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        slateHeader: '#2B2B2B',
+                        warmGold: '#B88B3A',
+                        warmGoldLight: '#F7F3EB',
+                        vissBlue: '#E8EFF3',
+                        vissBlueDark: '#2C4A5E',
+                        vissBeige: '#F2F0EC',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Anpassad styling för smooth scrolling och utskrift */
+        html {
+            scroll-behavior: smooth;
+        }
+        .serif-title {
+            font-family: 'Merriweather', serif;
+        }
+        /* Dölj element vid utskrift */
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+            body {
+                background-color: white !important;
+            }
+        }
+        /* Custom checkbox/radio styling */
+        input[type="checkbox"], input[type="radio"] {
+            accent-color: #B88B3A;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased selection:bg-amber-100 selection:text-amber-900">
+
+    <!-- Topp-header inspirerad av föreläsningsmaterialet -->
+    <header class="bg-slateHeader text-white border-b-4 border-warmGold shadow-md">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-1">
+                        Kliniskt beslutsstöd &bull; ESC 2024 / VISS Region Stockholm
+                    </p>
+                    <h1 class="serif-title text-2xl sm:text-3xl font-normal text-white leading-tight">
+                        Tänk <span class="text-warmGold font-bold">CARE</span> vid förmaksflimmer
+                    </h1>
+                    <p class="text-sm text-gray-300 italic mt-1">
+                        Från första bedömning till uppföljning &bull; Baserat på föreläsning av med. dr Joakim Olbers
+                    </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 no-print">
+                    <button type="button" onclick="resetForm()" class="px-4 py-2.5 bg-gray-700 hover:bg-gray-600 text-white text-sm font-medium rounded-lg transition shadow-sm flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                        Återställ formulär
+                    </button>
+                    <button type="button" onclick="window.print()" class="px-4 py-2.5 bg-warmGold hover:bg-amber-700 text-white text-sm font-medium rounded-lg transition shadow-sm flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+                        Skriv ut
+                    </button>
+                </div>
+            </div>
+
+            <!-- Snabbnavigering -->
+            <nav class="mt-5 pt-4 border-t border-gray-700 flex flex-wrap gap-2 text-xs sm:text-sm no-print">
+                <a href="#steg-1" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition">1. Första bedömning</a>
+                <a href="#steg-c" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">C</span> – Samsjuklighet</a>
+                <a href="#steg-a" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">A</span> – CHA₂DS₂-VA</a>
+                <a href="#steg-r" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">R</span> – Frekvens / Rytm</a>
+                <a href="#steg-e" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">E</span> – Uppföljning</a>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Huvudinnehåll: 2-kolumnslayout på desktop (Arbetsyta + Sticky Journalpanel) -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            
+            <!-- VÄNSTER KOLUMN: Klinisk algoritm (8 kolumner på desktop) -->
+            <div class="lg:col-span-8 space-y-8">
+
+                <!-- BAKGRUNDSINFO (Kompakt infofält) -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 text-sm">
+                    <div class="flex items-center gap-3">
+                        <span class="serif-title text-2xl font-bold text-warmGold">3 %</span>
+                        <span class="text-gray-600 leading-snug">av vuxna i Sverige har FF<br><span class="text-xs text-gray-400">Livstidsrisk: 1 av 3 individer</span></span>
+                    </div>
+                    <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
+                    <div class="flex items-center gap-3">
+                        <span class="serif-title text-2xl font-bold text-slateHeader">&times; 2</span>
+                        <span class="text-gray-600 leading-snug">Ungefär dubblerad dödlighet<br><span class="text-xs text-gray-400">Även justerat för riskfaktorer</span></span>
+                    </div>
+                    <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
+                    <div class="text-xs text-gray-500 max-w-xs">
+                        <strong>CARE-AF (ESC 2024):</strong> Comorbidity &bull; Avoid stroke &bull; Reduce symptoms &bull; Evaluation.
+                    </div>
+                </div>
+
+                <!-- ========================================================= -->
+                <!-- STEG 1: FÖRSTA BEDÖMNING & KARTLÄGGNING (INNAN CARE)       -->
+                <!-- ========================================================= -->
+                <section id="steg-1" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
+                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200">
+                        <p class="text-xs uppercase tracking-wider font-semibold text-warmGold">Innan CARE &bull; Steg 1</p>
+                        <h2 class="serif-title text-xl text-slateHeader mt-0.5">Första bedömning: Akut eller poliklinisk handläggning?</h2>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-6">
+                        <!-- Akutbedömning -->
+                        <div class="space-y-3">
+                            <label class="flex items-start gap-3 p-3.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                <input type="checkbox" id="akut-check" onchange="updateAll()" class="mt-1 w-5 h-5 rounded">
+                                <div>
+                                    <span class="font-semibold text-gray-900 block">Hemodynamisk påverkan, uttalade symtom eller mycket hög hjärtfrekvens?</span>
+                                    <span class="text-sm text-gray-600">Eller finns indikation för subakut konvertering?</span>
+                                </div>
+                            </label>
+
+                            <!-- Varningsruta vid Akut = JA -->
+                            <div id="akut-alert" class="hidden bg-red-50 border-l-4 border-red-600 p-4 rounded-r-lg shadow-sm">
+                                <div class="flex items-center gap-3">
+                                    <svg class="w-6 h-6 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    <div>
+                                        <h3 class="font-bold text-red-900 text-base">REMISS TILL AKUTMOTTAGNING</h3>
+                                        <p class="text-sm text-red-800 mt-0.5">Patienten uppvisar akuta tecken eller behov av subakut konvertering och ska handläggas akut.</p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Poliklinisk handläggning & Nydiagnostiserat -->
+                            <div id="poliklinisk-box" class="pl-0 sm:pl-4 border-l-2 border-gray-200 space-y-3">
+                                <p class="text-xs font-semibold uppercase tracking-wider text-gray-500">Om NEJ &rarr; Poliklinisk handläggning:</p>
+                                <label class="flex items-start gap-3 p-3.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                    <input type="checkbox" id="nydiag-check" onchange="updateAll()" class="mt-1 w-5 h-5 rounded">
+                                    <div>
+                                        <span class="font-semibold text-gray-900 block">Nydiagnostiserat förmaksflimmer?</span>
+                                        <span class="text-sm text-gray-600">Första diagnostiserade episoden av förmaksflimmer.</span>
+                                    </div>
+                                </label>
+
+                                <div id="nydiag-alert" class="hidden bg-vissBlue border-l-4 border-vissBlueDark p-4 rounded-r-lg">
+                                    <h4 class="font-bold text-vissBlueDark text-sm">Åtgärd vid nydiagnostiserat FF:</h4>
+                                    <p class="text-sm text-gray-800 mt-1">&bull; <strong>Lab</strong> (blodstatus, elstatus/krea, leverstatus, TSH, glukos/HbA1c, ev. NT-proBNP)<br>&bull; <strong>Ekokardiografi (UCG)</strong><br>&bull; <strong>Överväg remiss till kardiolog</strong> (särskilt vid yngre ålder, symtomatiskt FF eller hjärtsvikt)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200">
+
+                        <!-- Typ av flimmer & Flimmerbörda -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div>
+                                <h3 class="font-semibold text-gray-900 mb-2">Typ av förmaksflimmer</h3>
+                                <div class="space-y-2">
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="ff-typ" value="Paroxysmalt (vanligen ≤ 48 timmar)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                        <div>
+                                            <span class="font-medium text-sm text-gray-900 block">Paroxysmalt</span>
+                                            <span class="text-xs text-gray-500">Självterminerande, vanligen &le; 48 timmar (upp till 7 dygn)</span>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="ff-typ" value="Persisterande (> 7 dagar eller behov av konvertering)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                        <div>
+                                            <span class="font-medium text-sm text-gray-900 block">Persisterande</span>
+                                            <span class="text-xs text-gray-500">&gt; 7 dagar eller behov av konvertering</span>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="ff-typ" value="Långvarigt persisterande (> 1 år)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                        <div>
+                                            <span class="font-medium text-sm text-gray-900 block">Långvarigt persisterande</span>
+                                            <span class="text-xs text-gray-500">Kontinuerligt FF &gt; 1 år där rytmkontroll övervägs</span>
+                                        </div>
+                                    </label>
+                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
+                                        <input type="radio" name="ff-typ" value="Permanent (accepterat)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                        <div>
+                                            <span class="font-medium text-sm text-gray-900 block">Permanent</span>
+                                            <span class="text-xs text-gray-500">Accepterat flimmer, ingen rytmkontroll eftersträvas</span>
+                                        </div>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="bg-vissBlue/60 rounded-xl p-4 border border-blue-100 flex flex-col justify-between">
+                                <div>
+                                    <p class="text-xs uppercase tracking-wider font-semibold text-warmGold">Flimmerbörda</p>
+                                    <h3 class="serif-title text-base text-slateHeader mt-1">Hur ofta kommer episoderna – och hur länge sitter de i?</h3>
+                                    <p class="text-xs text-gray-600 mt-1 mb-3">Bedöms framför allt genom anamnesen – en ungefärlig uppskattning räcker.</p>
+                                    
+                                    <!-- Snabbval för flimmerbörda -->
+                                    <div class="flex flex-wrap gap-1.5 mb-3 no-print">
+                                        <button type="button" onclick="setBurden('Enstaka korta episoder/år')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Enstaka episoder/år</button>
+                                        <button type="button" onclick="setBurden('Månatliga episoder (timmar)')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Månatliga episoder</button>
+                                        <button type="button" onclick="setBurden('Veckovisa/täta episoder')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Veckovisa episoder</button>
+                                        <button type="button" onclick="setBurden('Kontinuerligt / kroniskt')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Kontinuerligt</button>
+                                    </div>
+                                </div>
+                                <div>
+                                    <label for="flimmerborda-text" class="sr-only">Anteckna flimmerbörda</label>
+                                    <textarea id="flimmerborda-text" rows="3" oninput="updateAll()" placeholder="T.ex. 2–3 episoder per månad, sitter i ca 4–6 timmar..." class="w-full rounded-lg border-gray-300 border p-2.5 text-sm focus:ring-2 focus:ring-warmGold focus:border-warmGold outline-none"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="border-gray-200">
+
+                        <!-- Symtomgrad (EHRA-klass) -->
+                        <div>
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+                                <div>
+                                    <h3 class="font-semibold text-gray-900">Symtomgrad enligt EHRA-klass</h3>
+                                    <p class="text-xs text-gray-500">Patientens symtom och besvär styr mycket av den fortsatta behandlingen.</p>
+                                </div>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                    <input type="radio" name="ehra" value="EHRA I – Inga symtom" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                    <div>
+                                        <span class="font-bold text-sm text-slateHeader">EHRA I</span>
+                                        <p class="text-xs text-gray-600 mt-0.5">Inga symtom</p>
+                                    </div>
+                                </label>
+                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                    <input type="radio" name="ehra" value="EHRA II – Lindriga symtom (normal daglig aktivitet påverkas inte)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                    <div>
+                                        <span class="font-bold text-sm text-slateHeader">EHRA II</span>
+                                        <p class="text-xs text-gray-600 mt-0.5">Lindriga symtom – normal daglig aktivitet påverkas inte</p>
+                                    </div>
+                                </label>
+                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                    <input type="radio" name="ehra" value="EHRA III – Svåra symtom (normal daglig aktivitet påverkas)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                    <div>
+                                        <span class="font-bold text-sm text-slateHeader">EHRA III</span>
+                                        <p class="text-xs text-gray-600 mt-0.5">Svåra symtom – normal daglig aktivitet påverkas</p>
+                                    </div>
+                                </label>
+                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
+                                    <input type="radio" name="ehra" value="EHRA IV – Invalidiserande symtom (normal daglig aktivitet kan inte utföras)" onchange="updateAll()" class="mt-1 w-4 h-4">
+                                    <div>
+                                        <span class="font-bold text-sm text-slateHeader">EHRA IV</span>
+                                        <p class="text-xs text-gray-600 mt-0.5">Invalidiserande symtom – normal daglig aktivitet kan inte utföras</p>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- STEG 2: C – COMORBIDITY (SAMSJUKLIGHET & RISKFAKTORER)    -->
+                <!-- ========================================================= -->
+                <section id="steg-c" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
+                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
+                        <span class="serif-title text-3xl font-bold text-warmGold">C</span>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Comorbidity and risk factor management</p>
+                            <h2 class="serif-title text-xl text-slateHeader">Behandla riskfaktorer och samsjuklighet först</h2>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
+                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded" value="Hypertoni (optimera blodtrycksbehandling)" onchange="updateAll()">
+                                <div>
+                                    <span class="font-bold text-gray-900 block">Hypertoni</span>
+                                    <span class="text-xs text-gray-600">Blodtrycksbehandling</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
+                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded" value="Hjärtsvikt (optimerad sviktbehandling)" onchange="updateAll()">
+                                <div>
+                                    <span class="font-bold text-gray-900 block">Hjärtsvikt</span>
+                                    <span class="text-xs text-gray-600">Optimerad sviktbehandling</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
+                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded" value="Övervikt/obesitas (viktnedgång)" onchange="updateAll()">
+                                <div>
+                                    <span class="font-bold text-gray-900 block">Övervikt / obesitas</span>
+                                    <span class="text-xs text-gray-600">Viktnedgång</span>
+                                </div>
+                            </label>
+                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
+                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded" value="Alkohol (minskad konsumtion)" onchange="updateAll()">
+                                <div>
+                                    <span class="font-bold text-gray-900 block">Alkohol</span>
+                                    <span class="text-xs text-gray-600">Minskad konsumtion</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Övriga riskfaktorer -->
+                        <div class="pt-1">
+                            <p class="text-xs font-semibold text-gray-600 mb-2">Övriga viktiga faktorer att åtgärda:</p>
+                            <div class="flex flex-wrap gap-3">
+                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
+                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded" value="Diabetes (god glukoskontroll)" onchange="updateAll()">
+                                    <span>Diabetes</span>
+                                </label>
+                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
+                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded" value="Sömnapné (utredning/CPAP)" onchange="updateAll()">
+                                    <span>Sömnapné</span>
+                                </label>
+                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
+                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded" value="Fysisk inaktivitet (fysisk aktivitet/FaR)" onchange="updateAll()">
+                                    <span>Fysisk inaktivitet</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Klinisk vinst -->
+                        <div class="bg-warmGoldLight border border-amber-200/80 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                            <div>
+                                <span class="font-bold text-slateHeader flex items-center gap-1.5">
+                                    <span class="text-warmGold">&mdash;</span> Bättre prognos
+                                </span>
+                                <p class="text-xs text-gray-600 mt-0.5 pl-4">Minskad sjuklighet och död.</p>
+                            </div>
+                            <div>
+                                <span class="font-bold text-slateHeader flex items-center gap-1.5">
+                                    <span class="text-warmGold">&mdash;</span> Mindre flimmer
+                                </span>
+                                <p class="text-xs text-gray-600 mt-0.5 pl-4">Lägre flimmerbörda och färre recidiv.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- STEG 3: A – AVOID STROKE (CHA₂DS₂-VA KALKYLATOR)          -->
+                <!-- ========================================================= -->
+                <section id="steg-a" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
+                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-4">
+                            <span class="serif-title text-3xl font-bold text-warmGold">A</span>
+                            <div>
+                                <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Avoid stroke and thromboembolism</p>
+                                <h2 class="serif-title text-xl text-slateHeader">Skatta strokerisken med CHA₂DS₂-VA</h2>
+                            </div>
+                        </div>
+                        <div class="text-right shrink-0 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
+                            <span class="text-xs text-gray-500 block">Totalpoäng</span>
+                            <span id="chadsva-score-badge" class="serif-title text-2xl font-bold text-warmGold">0 p</span>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                            <!-- Riskfaktortabell (7 kolumner) -->
+                            <div class="md:col-span-7 divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
+                                <div class="bg-gray-50 px-4 py-2 flex justify-between text-xs font-semibold uppercase tracking-wider text-gray-500">
+                                    <span>Riskfaktor</span>
+                                    <span>Poäng</span>
+                                </div>
+                                
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded" data-points="1" data-label="Hjärtsvikt (1p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-800">Hjärtsvikt</span>
+                                    </div>
+                                    <span class="font-bold text-gray-700">1</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded" data-points="1" data-label="Hypertoni (1p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-800">Hypertoni</span>
+                                    </div>
+                                    <span class="font-bold text-gray-700">1</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-amber-50/40 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" id="age-75" class="chadsva-check w-5 h-5 rounded" data-points="2" data-label="Ålder ≥ 75 år (2p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-900">Ålder &ge; 75 år</span>
+                                    </div>
+                                    <span class="font-bold text-warmGold text-base">2</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded" data-points="1" data-label="Diabetes (1p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-800">Diabetes</span>
+                                    </div>
+                                    <span class="font-bold text-gray-700">1</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-amber-50/40 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded" data-points="2" data-label="Stroke/TIA/tromboembolism (2p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-900">Stroke / TIA / tromboembolism</span>
+                                    </div>
+                                    <span class="font-bold text-warmGold text-base">2</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded" data-points="1" data-label="Vaskulär sjukdom (1p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-800">Vaskulär sjukdom</span>
+                                    </div>
+                                    <span class="font-bold text-gray-700">1</span>
+                                </label>
+
+                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
+                                    <div class="flex items-center gap-3">
+                                        <input type="checkbox" id="age-65" class="chadsva-check w-5 h-5 rounded" data-points="1" data-label="Ålder 65–74 år (1p)" onchange="handleChadsChange(this)">
+                                        <span class="text-sm font-medium text-gray-800">Ålder 65–74 år</span>
+                                    </div>
+                                    <span class="font-bold text-gray-700">1</span>
+                                </label>
+                            </div>
+
+                            <!-- Höger infobox: Nytt i ESC 2024 + Dynamisk rekommendation (5 kolumner) -->
+                            <div class="md:col-span-5 space-y-4">
+                                <div class="bg-vissBlue rounded-xl p-4 border border-blue-100">
+                                    <p class="text-xs uppercase tracking-wider font-bold text-warmGold">Nytt i ESC 2024</p>
+                                    <p class="serif-title text-base text-slateHeader mt-1">
+                                        <span class="text-warmGold font-bold">CHA₂DS₂-VA</span> ersätter CHA₂DS₂-VASc.
+                                    </p>
+                                    <p class="text-xs text-gray-700 mt-1.5 font-medium">Kön ingår inte längre i skattningen.</p>
+                                </div>
+
+                                <!-- Dynamiskt beslutsstöd för antikoagulation -->
+                                <div id="anticoag-result-box" class="rounded-xl p-4 border-2 border-gray-200 bg-gray-50 transition-all">
+                                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 block">Rekommendation (0 p)</span>
+                                    <h3 class="font-bold text-lg text-gray-900 mt-0.5">Ej antikoagulation</h3>
+                                    <p class="text-xs text-gray-600 mt-1">Låg strokerisk utan riskfaktorer enligt CHA₂DS₂-VA.</p>
+                                </div>
+
+                                <!-- Val av antikoagulation för journalen -->
+                                <div class="border border-gray-200 rounded-xl p-3.5 bg-white">
+                                    <label for="ak-val" class="block text-xs font-semibold text-gray-700 mb-1.5">Planerad/pågående antikoagulation:</label>
+                                    <select id="ak-val" onchange="updateAll()" class="w-full text-sm border border-gray-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-warmGold outline-none">
+                                        <option value="Ej indicerat (0 p)">Ej indicerat</option>
+                                        <option value="DOAK (förstahandsval)">DOAK (apixaban, rivaroxaban, edoxaban, dabigatran)</option>
+                                        <option value="Warfarin (mekanisk klaff / signifikant mitralstenos)">Warfarin (mekanisk klaff / signifikant mitralstenos)</option>
+                                        <option value="Avstår antikoagulation (efter individuell nytta/risk-bedömning)">Avstår (individuell nytta/risk-bedömning)</option>
+                                    </select>
+                                    <label class="flex items-center gap-2 mt-2.5 text-xs text-gray-700 cursor-pointer">
+                                        <input type="checkbox" id="bleed-check" onchange="updateAll()" class="w-4 h-4 rounded">
+                                        <span>Blödningsrisk värderad och åtgärdad</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Viktiga kliniska påminnelser kring A -->
+                        <div class="bg-gray-50 rounded-lg p-3.5 border border-gray-200 text-xs text-gray-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <span><strong>DOAK är förstahandsval.</strong> Warfarin vid mekanisk klaff eller signifikant mitralstenos.</span>
+                            <span class="text-gray-500">Risken för tromboembolism är likvärdig vid paroxysmalt, persisterande &amp; permanent FF (samt asymtomatiskt/symtomatiskt).</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- STEG 4: R – REDUCE SYMPTOMS (FREKVENS ELLER RYTM)         -->
+                <!-- ========================================================= -->
+                <section id="steg-r" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
+                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
+                        <span class="serif-title text-3xl font-bold text-warmGold">R</span>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Reduce symptoms by rate and rhythm control</p>
+                            <h2 class="serif-title text-xl text-slateHeader">Frekvenskontroll eller rytmkontroll?</h2>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-6">
+                        <!-- Jämförelse: Vad talar för respektive strategi? -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <!-- Talar för Frekvenskontroll -->
+                            <div class="bg-vissBeige/70 rounded-xl p-4 border border-stone-200">
+                                <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Talar för</p>
+                                <h3 class="serif-title text-lg text-slateHeader mb-3">Frekvenskontroll</h3>
+                                <div class="space-y-2 text-sm">
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Hög ålder eller skörhet</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Lång flimmerduration</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Permanent förmaksflimmer</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Inga eller lindriga symtom</span>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <!-- Talar för Rytm- och frekvenskontroll -->
+                            <div class="bg-vissBlue/70 rounded-xl p-4 border border-blue-100">
+                                <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Talar för</p>
+                                <h3 class="serif-title text-lg text-slateHeader mb-3">Rytm- och frekvenskontroll</h3>
+                                <div class="space-y-2 text-sm">
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Nydiagnostiserat förmaksflimmer</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Lägre ålder</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Symtomatiskt förmaksflimmer</span>
+                                    </label>
+                                    <label class="flex items-center gap-2.5 cursor-pointer">
+                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded" onchange="updateStrategyGuidance()">
+                                        <span>Hjärtsvikt</span>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Dynamisk vägledning + Val av strategi -->
+                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <p id="strategy-hint" class="text-sm font-medium text-gray-800">
+                                    Valet beror på symtombördan och möjligheten att lyckas med rytmkontroll – en individuell bedömning.
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2 shrink-0">
+                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 cursor-pointer text-sm font-semibold">
+                                    <input type="radio" name="strategi" value="Frekvenskontroll" onchange="updateAll()" class="w-4 h-4">
+                                    <span>Välj Frekvenskontroll</span>
+                                </label>
+                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 cursor-pointer text-sm font-semibold">
+                                    <input type="radio" name="strategi" value="Rytm- och frekvenskontroll" onchange="updateAll()" class="w-4 h-4">
+                                    <span>Välj Rytmkontroll</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- Flikar för Verktyg: Frekvenskontroll vs Rytmkontroll -->
+                        <div>
+                            <div class="flex border-b border-gray-200 mb-4 no-print">
+                                <button type="button" id="tab-btn-rate" onclick="switchToolTab('rate')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-warmGold text-slateHeader transition">
+                                    Verktyg: Frekvenskontroll
+                                </button>
+                                <button type="button" id="tab-btn-rhythm" onclick="switchToolTab('rhythm')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition">
+                                    Verktyg: Rytmkontroll &amp; Antiarytmika
+                                </button>
+                            </div>
+
+                            <!-- PANEL 1: VERKTYG FÖR FREKVENSKONTROLL -->
+                            <div id="tool-panel-rate" class="space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="border border-gray-200 rounded-xl p-4">
+                                        <span class="text-xs uppercase tracking-wider font-bold text-warmGold">Förstahandsval</span>
+                                        <h4 class="serif-title text-lg text-slateHeader mt-1">Betablockerare</h4>
+                                        <p class="text-xs italic text-gray-500 mb-2">bisoprolol, metoprolol</p>
+                                        <p class="text-xs text-gray-700 leading-relaxed">Förstahandsval hos de flesta. Försiktighet vid akut dekompensation och svår astma/obstruktivitet.</p>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-xl p-4">
+                                        <span class="text-xs uppercase tracking-wider font-bold text-gray-400">Alternativ</span>
+                                        <h4 class="serif-title text-lg text-slateHeader mt-1">Kalciumantagonist</h4>
+                                        <p class="text-xs italic text-gray-500 mb-2">verapamil</p>
+                                        <p class="text-xs text-gray-700 leading-relaxed">Alternativ till betablockerare vid <strong>EF &ge; 40 %</strong>. <span class="text-red-700 font-medium">Kontraindicerat vid EF &lt; 40 %.</span></p>
+                                    </div>
+                                    <div class="border border-gray-200 rounded-xl p-4">
+                                        <span class="text-xs uppercase tracking-wider font-bold text-gray-400">Tillägg</span>
+                                        <h4 class="serif-title text-lg text-slateHeader mt-1">Digoxin</h4>
+                                        <p class="text-xs italic text-gray-500 mb-2">kombineras med BB eller Ca-antagonist</p>
+                                        <p class="text-xs text-gray-700 leading-relaxed">Beakta risk för bradykardi. Kontrollera <strong>S-digoxin</strong> frikostigt, särskilt hos äldre och vid nedsatt njurfunktion.</p>
+                                    </div>
+                                </div>
+
+                                <!-- Behandlingsmål -->
+                                <div class="bg-vissBlue rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 border border-blue-100">
+                                    <span class="text-xs uppercase tracking-wider font-bold text-warmGold shrink-0">Behandlingsmål</span>
+                                    <p class="text-sm font-semibold text-slateHeader">
+                                        Vilofrekvens &lt; 110/min &ndash; eller &lt; 80/min vid symtom eller vänsterkammarpåverkan.
+                                    </p>
+                                </div>
+                                <p class="text-xs text-gray-500">His-ablation är ett ovanligt alternativ. Rådgör med kardiolog eller internmedicinare vid osäkerhet.</p>
+                            </div>
+
+                            <!-- PANEL 2: VERKTYG FÖR RYTMKONTROLL & LÄKEMEDEL -->
+                            <div id="tool-panel-rhythm" class="hidden space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
+                                    <div class="md:col-span-7 space-y-3">
+                                        <div class="border border-gray-200 rounded-xl p-3.5">
+                                            <h4 class="font-bold text-sm text-slateHeader">&mdash; Elkonvertering</h4>
+                                            <p class="text-xs text-gray-700 mt-1">Inom 24 timmar utan antikoagulation &ndash; annars minst 3 veckors adekvat förbehandling.</p>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-xl p-3.5">
+                                            <h4 class="font-bold text-sm text-slateHeader">&mdash; Farmakologisk konvertering</h4>
+                                            <p class="text-xs text-gray-700 mt-1">Alternativ till elkonvertering.</p>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-xl p-3.5">
+                                            <h4 class="font-bold text-sm text-slateHeader">&mdash; Antiarytmika</h4>
+                                            <p class="text-xs text-gray-700 mt-1">Dronedaron, amiodaron, sotalol, flekainid. <strong>Initieras och följs av kardiolog!</strong> Beakta nya kontraindikationer (hjärtsvikt, ischemisk hjärtsjukdom, njursvikt, QT-förlängning). Sätt ut vid permanent flimmer (efter kontakt med kardiolog).</p>
+                                        </div>
+                                        <div class="border border-gray-200 rounded-xl p-3.5">
+                                            <h4 class="font-bold text-sm text-slateHeader">&mdash; Lungvensisolering</h4>
+                                            <p class="text-xs text-gray-700 mt-1">Kateterablation (remiss till kardiologisk öppenvårdsmottagning för ställningstagande).</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- 24-timmarsregeln ESC 2024 + Undantag VISS -->
+                                    <div class="md:col-span-5 space-y-3">
+                                        <div class="bg-vissBlue rounded-xl p-4 border border-blue-100">
+                                            <p class="text-xs uppercase tracking-wider font-bold text-warmGold">24-timmarsregeln &bull; ESC 2024</p>
+                                            <p class="serif-title text-base text-slateHeader mt-1.5 leading-snug">
+                                                Ersätter den tidigare 48-timmarsregeln för elkonvertering utan förbehandling.
+                                            </p>
+                                        </div>
+                                        <div class="bg-vissBeige rounded-xl p-4 border border-stone-200">
+                                            <p class="text-xs uppercase tracking-wider font-bold text-warmGold">Undantag &bull; VISS</p>
+                                            <p class="text-xs text-gray-800 mt-1 font-medium">
+                                                Vid CHA₂DS₂-VA 0–1 poäng kan elkonvertering ske upp till 48 timmar.
+                                            </p>
+                                        </div>
+                                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
+                                            <p class="text-xs uppercase tracking-wider font-bold text-amber-800">Observera</p>
+                                            <p class="text-xs text-amber-950 mt-1">
+                                                Antiarytmiska läkemedel kan ge allvarliga biverkningar och ska följas hos kardiolog.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Läkemedelsval för journalen -->
+                        <div class="pt-2 border-t border-gray-200">
+                            <label for="med-val" class="block text-xs font-semibold text-gray-700 mb-1.5">Vald läkemedelsbehandling / åtgärd för frekvens-/rytmkontroll:</label>
+                            <input type="text" id="med-val" oninput="updateAll()" placeholder="T.ex. Bisoprolol 5 mg x 1 (mål vilofrekvens < 110/min), remiss kardiolog..." class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-warmGold outline-none">
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ========================================================= -->
+                <!-- STEG 5: E – EVALUATION (UPPFÖLJNING)                      -->
+                <!-- ========================================================= -->
+                <section id="steg-e" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
+                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
+                        <span class="serif-title text-3xl font-bold text-warmGold">E</span>
+                        <div>
+                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500">Evaluation and dynamic reassessment</p>
+                            <h2 class="serif-title text-xl text-slateHeader">Tänk igenom uppföljningen och individualisera</h2>
+                        </div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 space-y-4">
+                        <p class="text-sm text-gray-600">Sjukdomsförloppet varierar mycket &ndash; både mellan individer och över tid hos samma individ. Utvärdera och följ upp om och om igen.</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-warmGold cursor-pointer transition">
+                                <input type="radio" name="uppfoljning" value="3–6 månader (skör patient / samsjuklighet / hög komplikationsrisk)" onchange="updateAll()" class="mt-1.5 w-4 h-4">
+                                <div>
+                                    <span class="serif-title text-2xl font-bold text-warmGold block">3–6 mån</span>
+                                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 block mt-1">Sköra patienter</span>
+                                    <p class="text-xs text-gray-600 mt-1">Samsjuklighet och hög komplikationsrisk (samt vid DOAK-behandling / njurfunktionskontroll).</p>
+                                </div>
+                            </label>
+
+                            <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-warmGold cursor-pointer transition">
+                                <input type="radio" name="uppfoljning" value="Upp till 1½ år (yngre, välreglerad patient utan DOAK)" onchange="updateAll()" class="mt-1.5 w-4 h-4">
+                                <div>
+                                    <span class="serif-title text-2xl font-bold text-warmGold block">upp till 1&frac12; år</span>
+                                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 block mt-1">Yngre, välreglerade patienter</span>
+                                    <p class="text-xs text-gray-600 mt-1">Få riskfaktorer och utan DOAK.</p>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Att ta med hem (Sammanfattningskort från bild 16) -->
+                <div class="bg-slateHeader text-white rounded-xl p-5 sm:p-6 shadow-sm">
+                    <p class="text-xs uppercase tracking-widest text-gray-400 font-semibold">Sammanfattning</p>
+                    <h3 class="serif-title text-xl text-white mt-0.5 mb-4">Att ta med hem</h3>
+                    <div class="space-y-3 text-sm">
+                        <div class="flex items-start gap-3 pb-3 border-b border-gray-700">
+                            <span class="serif-title text-lg font-bold text-warmGold">1</span>
+                            <p class="text-gray-200">Tänk CARE vid varje möte med en patient med förmaksflimmer.</p>
+                        </div>
+                        <div class="flex items-start gap-3 pb-3 border-b border-gray-700">
+                            <span class="serif-title text-lg font-bold text-warmGold">2</span>
+                            <p class="text-gray-200">Skapa uppfattning om FF-typ, flimmerbörda och symtomgrad.</p>
+                        </div>
+                        <div class="flex items-start gap-3">
+                            <span class="serif-title text-lg font-bold text-warmGold">3</span>
+                            <p class="text-gray-200">Individualiserad bedömning avseende frekvens- eller rytmkontroll &ndash; kan ändras över tid.</p>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- HÖGER KOLUMN: Sticky Klinisk Sammanfattning & Journalanteckningsgenerator (4 kolumner) -->
+            <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
+                    <div class="bg-slateHeader text-white px-5 py-4 border-b-2 border-warmGold flex items-center justify-between">
+                        <div>
+                            <h2 class="serif-title text-lg font-normal">Journalunderlag</h2>
+                            <p class="text-xs text-gray-300">Uppdateras automatiskt i realtid</p>
+                        </div>
+                        <span id="sidebar-chads-pill" class="px-3 py-1 rounded-full bg-warmGold text-white text-xs font-bold">
+                            CHA₂DS₂-VA: 0 p
+                        </span>
+                    </div>
+
+                    <div class="p-4 sm:p-5 space-y-4">
+                        <!-- Snabbstatus-badges -->
+                        <div id="status-badges" class="flex flex-wrap gap-1.5 text-xs">
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 font-medium">Poliklinisk handläggning</span>
+                            <span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 font-medium">Ej antikoagulation (0 p)</span>
+                        </div>
+
+                        <!-- Textarea med färdig journaltext -->
+                        <div>
+                            <label for="journal-output" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
+                                Färdig text för TakeCare / Cosmic:
+                            </label>
+                            <textarea id="journal-output" rows="16" readonly class="w-full rounded-lg bg-gray-50 border border-gray-300 p-3 text-xs font-mono text-gray-800 leading-relaxed focus:outline-none"></textarea>
+                        </div>
+
+                        <!-- Kopiera-knapp + Bekräftelsemeddelande -->
+                        <div class="space-y-2 no-print">
+                            <button type="button" onclick="copyJournalText()" class="w-full py-3 px-4 bg-slateHeader hover:bg-gray-800 text-white font-semibold text-sm rounded-lg shadow-sm transition flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4 text-warmGold" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
+                                Kopiera journalanteckning
+                            </button>
+                            <div id="copy-feedback" class="hidden text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 py-2 px-3 rounded-lg">
+                                &check; Kopierad till urklipp! Redo att klistra in i journalen.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+        </div>
+    </main>
+
+    <footer class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-gray-400 border-t border-gray-200 mt-8">
+        Kliniskt beslutsstöd baserat på ESC Guidelines 2024, VISS Region Stockholm samt föreläsning av med. dr Joakim Olbers (Allmänläkardagarna nov 2026). Ersätter ej individuell läkarbedömning.
+    </footer>
+
+    <!-- JAVASCRIPT FÖR LOGIK, KALKYLATOR & JOURNALGENERATOR -->
+    <script>
+        // Hantera ömsesidigt uteslutande åldersval i CHA2DS2-VA (65-74 vs >=75)
+        function handleChadsChange(checkbox) {
+            const age75 = document.getElementById('age-75');
+            const age65 = document.getElementById('age-65');
+
+            if (checkbox.id === 'age-75' && age75.checked) {
+                age65.checked = false;
+            } else if (checkbox.id === 'age-65' && age65.checked) {
+                age75.checked = false;
+            }
+            updateAll();
+        }
+
+        // Snabbval för flimmerbörda
+        function setBurden(text) {
+            const field = document.getElementById('flimmerborda-text');
+            field.value = text;
+            updateAll();
+        }
+
+        // Växla mellan verktygsflikarna under R (Frekvenskontroll vs Rytmkontroll)
+        function switchToolTab(tab) {
+            const rateBtn = document.getElementById('tab-btn-rate');
+            const rhythmBtn = document.getElementById('tab-btn-rhythm');
+            const ratePanel = document.getElementById('tool-panel-rate');
+            const rhythmPanel = document.getElementById('tool-panel-rhythm');
+
+            if (tab === 'rate') {
+                rateBtn.classList.add('border-warmGold', 'text-slateHeader');
+                rateBtn.classList.remove('border-transparent', 'text-gray-500');
+                rhythmBtn.classList.remove('border-warmGold', 'text-slateHeader');
+                rhythmBtn.classList.add('border-transparent', 'text-gray-500');
+                ratePanel.classList.remove('hidden');
+                rhythmPanel.classList.add('hidden');
+            } else {
+                rhythmBtn.classList.add('border-warmGold', 'text-slateHeader');
+                rhythmBtn.classList.remove('border-transparent', 'text-gray-500');
+                rateBtn.classList.remove('border-warmGold', 'text-slateHeader');
+                rateBtn.classList.add('border-transparent', 'text-gray-500');
+                rhythmPanel.classList.remove('hidden');
+                ratePanel.classList.add('hidden');
+            }
+        }
+
+        // Uppdatera vägledning under R baserat på ikryssade faktorer
+        function updateStrategyGuidance() {
+            const rateCount = document.querySelectorAll('.rate-factor:checked').length;
+            const rhythmCount = document.querySelectorAll('.rhythm-factor:checked').length;
+            const hintEl = document.getElementById('strategy-hint');
+
+            if (rateCount === 0 && rhythmCount === 0) {
+                hintEl.innerHTML = 'Valet beror på symtombördan och möjligheten att lyckas med rytmkontroll – en individuell bedömning.';
+            } else if (rhythmCount > rateCount) {
+                hintEl.innerHTML = '<span class="text-vissBlueDark font-bold">Faktorer överväger för Rytm- och frekvenskontroll</span> (syftar till att återställa och bibehålla sinusrytm).';
+                switchToolTab('rhythm');
+            } else if (rateCount > rhythmCount) {
+                hintEl.innerHTML = '<span class="text-amber-900 font-bold">Faktorer överväger för Frekvenskontroll</span> (endast frekvensreglering).';
+                switchToolTab('rate');
+            } else {
+                hintEl.innerHTML = '<span class="font-bold">Jämvikt mellan faktorer</span> – gör en individuell bedömning utifrån symtombörda.';
+            }
+            updateAll();
+        }
+
+        // Huvudfunktion som uppdaterar UI-varningar, poäng och journaltext
+        function updateAll() {
+            // 1. Första bedömning
+            const isAkut = document.getElementById('akut-check').checked;
+            const isNydiag = document.getElementById('nydiag-check').checked;
+            document.getElementById('akut-alert').classList.toggle('hidden', !isAkut);
+            document.getElementById('nydiag-alert').classList.toggle('hidden', !isNydiag);
+
+            const ffTypEl = document.querySelector('input[name="ff-typ"]:checked');
+            const ffTyp = ffTypEl ? ffTypEl.value : 'Ej angiven';
+            const flimmerBorda = document.getElementById('flimmerborda-text').value.trim() || 'Ej angiven';
+            const ehraEl = document.querySelector('input[name="ehra"]:checked');
+            const ehra = ehraEl ? ehraEl.value : 'Ej angiven';
+
+            // 2. C - Comorbidity
+            const comorbs = Array.from(document.querySelectorAll('.comorb-check:checked')).map(cb => cb.value);
+
+            // 3. A - CHA2DS2-VA kalkylator
+            let chadsScore = 0;
+            const chadsFactors = [];
+            document.querySelectorAll('.chadsva-check:checked').forEach(cb => {
+                chadsScore += parseInt(cb.getAttribute('data-points'), 10);
+                chadsFactors.push(cb.getAttribute('data-label'));
+            });
+
+            document.getElementById('chadsva-score-badge').textContent = `${chadsScore} p`;
+            document.getElementById('sidebar-chads-pill').textContent = `CHA₂DS₂-VA: ${chadsScore} p`;
+
+            const resultBox = document.getElementById('anticoag-result-box');
+            const akSelect = document.getElementById('ak-val');
+            let akRecShort = '';
+
+            if (chadsScore >= 2) {
+                resultBox.className = 'rounded-xl p-4 border-2 border-warmGold bg-warmGoldLight transition-all';
+                resultBox.innerHTML = `
+                    <span class="text-xs uppercase tracking-wider font-bold text-warmGold block">Rekommendation (${chadsScore} p &ge; 2 p)</span>
+                    <h3 class="font-bold text-lg text-slateHeader mt-0.5">Antikoagulation rekommenderas</h3>
+                    <p class="text-xs text-gray-700 mt-1">DOAK är förstahandsval. Warfarin vid mekanisk klaff eller signifikant mitralstenos.</p>
+                `;
+                akRecShort = `Antikoagulation rekommenderas (${chadsScore} p)`;
+                if (akSelect.value === 'Ej indicerat (0 p)') {
+                    akSelect.value = 'DOAK (förstahandsval)';
+                }
+            } else if (chadsScore === 1) {
+                resultBox.className = 'rounded-xl p-4 border-2 border-blue-300 bg-vissBlue transition-all';
+                resultBox.innerHTML = `
+                    <span class="text-xs uppercase tracking-wider font-bold text-vissBlueDark block">Gråzon (1 p)</span>
+                    <h3 class="font-bold text-lg text-slateHeader mt-0.5">Gråzon – överväg antikoagulation</h3>
+                    <p class="text-xs text-gray-700 mt-1">Särskilt om den enda poängen betingas av ålder 65–74 år. Värdera blödningsrisk och patientens preferens.</p>
+                `;
+                akRecShort = 'Gråzon – överväg AK (1 p)';
+            } else {
+                resultBox.className = 'rounded-xl p-4 border-2 border-gray-200 bg-gray-50 transition-all';
+                resultBox.innerHTML = `
+                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 block">Rekommendation (0 p)</span>
+                    <h3 class="font-bold text-lg text-gray-900 mt-0.5">Ej antikoagulation</h3>
+                    <p class="text-xs text-gray-600 mt-1">Ingen indikation för strokeprofylax vid 0 poäng.</p>
+                `;
+                akRecShort = 'Ej antikoagulation (0 p)';
+            }
+
+            const akVal = akSelect.value;
+            const bleedChecked = document.getElementById('bleed-check').checked;
+
+            // 4. R - Strategi & Läkemedel
+            const stratEl = document.querySelector('input[name="strategi"]:checked');
+            const strategi = stratEl ? stratEl.value : 'Ej fastställd';
+            const medVal = document.getElementById('med-val').value.trim();
+
+            // 5. E - Uppföljning
+            const uppfoljEl = document.querySelector('input[name="uppfoljning"]:checked');
+            const uppfoljning = uppfoljEl ? uppfoljEl.value : 'Ej angiven';
+
+            // Uppdatera status-badges i sidopanelen
+            const badgesContainer = document.getElementById('status-badges');
+            let badgesHTML = '';
+            if (isAkut) {
+                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-red-100 text-red-800 font-bold border border-red-200">AKUT REMISS</span>`;
+            } else {
+                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 font-medium">Poliklinisk</span>`;
+            }
+            if (isNydiag) {
+                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-900 font-medium">Nydiagnostiserat (Lab+UCG)</span>`;
+            }
+            badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 font-medium border border-amber-200">${akRecShort}</span>`;
+            if (stratEl) {
+                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 font-medium">${strategi}</span>`;
+            }
+            badgesContainer.innerHTML = badgesHTML;
+
+            // Bygg strukturerad journalanteckning
+            let lines = [];
+            lines.push('BEDÖMNING & HANDLÄGGNING ENLIGT CARE-AF');
+            lines.push('----------------------------------------');
+            
+            // Handläggningsnivå
+            if (isAkut) {
+                lines.push('HANDLÄGGNING: Akut bedömning – remiss till akutmottagning p.g.a. hemodynamisk påverkan/uttalade symtom/hög frekvens eller behov av subakut konvertering.');
+            } else {
+                lines.push(`HANDLÄGGNING: Poliklinisk handläggning.${isNydiag ? ' Nydiagnostiserat FF: Lab och ekokardiografi beställt, ställningstagande till kardiologremiss.' : ''}`);
+            }
+
+            // Kartläggning
+            lines.push(`FLIMMERTYP: ${ffTyp}`);
+            lines.push(`FLIMMERBÖRDA: ${flimmerBorda}`);
+            lines.push(`SYMTOMGRAD: ${ehra}`);
+            lines.push('');
+
+            // C
+            lines.push('C – SAMSJUKLIGHET & RISKFAKTORER:');
+            if (comorbs.length > 0) {
+                lines.push(`Åtgärdas/optimeras: ${comorbs.join(', ')}.`);
+            } else {
+                lines.push('Genomgång av blodtryck, hjärtsvikt, vikt, alkohol och levnadsvanor.');
+            }
+            lines.push('');
+
+            // A
+            lines.push(`A – STROKEPROFYLAX (CHA₂DS₂-VA: ${chadsScore} poäng):`);
+            lines.push(`Riskfaktorer: ${chadsFactors.length > 0 ? chadsFactors.join(', ') : 'Inga (0 p)'}.`);
+            lines.push(`Bedömning: ${akRecShort}. Beslut: ${akVal}.`);
+            if (bleedChecked) {
+                lines.push('Blödningsrisk värderad och beaktad.');
+            }
+            lines.push('');
+
+            // R
+            lines.push('R – SYMTOMLINDRING (FREKVENS / RYTM):');
+            lines.push(`Vald strategi: ${strategi}.`);
+            if (medVal) {
+                lines.push(`Behandling/åtgärd: ${medVal}`);
+            }
+            lines.push('');
+
+            // E
+            lines.push('E – UPPFÖLJNING:');
+            lines.push(`Planerat intervall: ${uppfoljning}.`);
+
+            document.getElementById('journal-output').value = lines.join('\n');
+        }
+
+        // Kopiera journalanteckning till urklipp (iFrame-säker metod)
+        function copyJournalText() {
+            const textarea = document.getElementById('journal-output');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                const feedback = document.getElementById('copy-feedback');
+                feedback.classList.remove('hidden');
+                setTimeout(() => {
+                    feedback.classList.add('hidden');
+                }, 3000);
+            } catch (err) {
+                console.error('Kunde inte kopiera text:', err);
+            }
+        }
+
+        // Återställ hela formuläret för nästa patient
+        function resetForm() {
+            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
+            document.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
+            document.getElementById('flimmerborda-text').value = '';
+            document.getElementById('med-val').value = '';
+            document.getElementById('ak-val').value = 'Ej indicerat (0 p)';
+            updateStrategyGuidance();
+            updateAll();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Initiera vid sidladdning
+        window.onload = function() {
+            updateAll();
+        };
+    </script>
+</body>
+</html>

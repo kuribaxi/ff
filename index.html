@@ -1,1845 +1,1411 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="sv" dir="ltr">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CARE-AF – Kliniskt Beslutsstöd vid Förmaksflimmer</title>
-    <!-- Tailwind CSS för modern, responsiv och stilren skandinavisk design -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Google Fonts: Inter, Merriweather & Vazirmatn (för persiska/RTL) med system-fallbacks -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-                        serif: ['Merriweather', 'Georgia', 'serif'],
-                        persian: ['Vazirmatn', 'Tahoma', 'sans-serif'],
-                    },
-                    colors: {
-                        slateHeader: '#2B2B2B',
-                        warmGold: '#B88B3A',
-                        warmGoldLight: '#F7F3EB',
-                        vissBlue: '#E8EFF3',
-                        vissBlueDark: '#2C4A5E',
-                        vissBeige: '#F2F0EC',
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        html {
-            scroll-behavior: smooth;
-        }
-        .serif-title {
-            font-family: 'Merriweather', Georgia, serif;
-        }
-        /* Persiska RTL-specifika typsnittsjusteringar */
-        html[dir="rtl"] body,
-        html[dir="rtl"] .serif-title,
-        html[dir="rtl"] textarea,
-        html[dir="rtl"] input,
-        html[dir="rtl"] select,
-        html[dir="rtl"] button {
-            font-family: 'Vazirmatn', Tahoma, 'Segoe UI', sans-serif !important;
-        }
-        /* Dölj element vid utskrift */
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-            body {
-                background-color: white !important;
-            }
-        }
-        input[type="checkbox"], input[type="radio"] {
-            accent-color: #B88B3A;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CARE-AF – Kliniskt beslutsstöd</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --border: #e2e8f0;
+      --border-hover: #cbd5e1;
+      --text: #0f172a;
+      --muted: #64748b;
+      --primary: #0f766e;
+      --primary-light: #f0fdfa;
+      --primary-border: #99f6e4;
+      --danger: #dc2626;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --blue: #1d4ed8;
+      --blue-bg: #eff6ff;
+      --blue-border: #bfdbfe;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding-bottom: 5rem;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+
+    /* Header */
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .header-inner {
+      max-width: 780px;
+      margin: 0 auto;
+      padding: 0.9rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title { font-weight: 700; font-size: 1.05rem; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 0.75rem; color: var(--muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .lang-bar {
+      display: flex;
+      background: #f1f5f9;
+      padding: 3px;
+      border-radius: 8px;
+      gap: 2px;
+    }
+
+    .lang-btn {
+      border: none;
+      background: transparent;
+      padding: 0.3rem 0.55rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .lang-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+    }
+
+    .btn-ghost {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--muted);
+      padding: 0.38rem 0.7rem;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-ghost:hover { color: var(--text); border-color: var(--border-hover); }
+
+    /* Stepper */
+    .stepper {
+      max-width: 780px;
+      margin: 1.25rem auto 0;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 0.45rem;
+    }
+
+    .step-tab {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.4rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: inherit;
+    }
+
+    .step-tab:hover { border-color: var(--border-hover); }
+
+    .step-tab.active {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .step-tab.done:not(.active) {
+      border-color: #cbd5e1;
+      background: #f8fafc;
+    }
+
+    .step-letter {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .step-tab.active .step-letter { color: var(--primary); }
+    .step-tab.done .step-letter { color: var(--text); }
+
+    .step-name {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Card */
+    main {
+      max-width: 780px;
+      margin: 1rem auto 0;
+      padding: 0 1.25rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: fadeIn 0.18s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-header {
+      margin-bottom: 1.35rem;
+      padding-bottom: 0.9rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .step-kicker {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 0.2rem;
+    }
+
+    h2 { font-size: 1.25rem; font-weight: 700; letter-spacing: -0.015em; }
+    .step-desc { font-size: 0.88rem; color: var(--muted); margin-top: 0.25rem; }
+
+    .section-group { margin-bottom: 1.5rem; }
+    .section-group:last-child { margin-bottom: 0; }
+
+    .group-label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 0.55rem;
+      color: var(--text);
+    }
+
+    /* Selectable Cards & Pills */
+    .option-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.6rem;
+    }
+
+    .opt-card {
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      transition: all 0.14s;
+      background: #fff;
+      user-select: none;
+    }
+
+    .opt-card:hover { border-color: var(--border-hover); background: #fcfcfd; }
+
+    .opt-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .opt-card.danger.selected {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .check-dot {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 1.5px solid #cbd5e1;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #fff;
+      transition: all 0.14s;
+    }
+
+    .opt-card.radio .check-dot { border-radius: 50%; }
+
+    .opt-card.selected .check-dot {
+      background: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .opt-card.danger.selected .check-dot {
+      background: var(--danger);
+      border-color: var(--danger);
+    }
+
+    .opt-card.selected .check-dot::after {
+      content: "";
+      width: 6px;
+      height: 6px;
+      background: #fff;
+      border-radius: 50%;
+    }
+
+    .opt-title { font-weight: 600; font-size: 0.88rem; display: block; }
+    .opt-sub { font-size: 0.78rem; color: var(--muted); display: block; margin-top: 1px; }
+
+    .badge-pts {
+      margin-inline-start: auto;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.15rem 0.45rem;
+      border-radius: 6px;
+      background: #f1f5f9;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .opt-card.selected .badge-pts {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    /* Pills */
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .pill {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      padding: 0.48rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.14s;
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .pill:hover { border-color: var(--border-hover); }
+    .pill.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .text-input {
+      width: 100%;
+      margin-top: 0.55rem;
+      padding: 0.6rem 0.85rem;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .text-input:focus { border-color: var(--primary); }
+
+    /* Alerts & Banners */
+    .banner {
+      padding: 0.9rem 1rem;
+      border-radius: 11px;
+      font-size: 0.86rem;
+      margin-top: 0.85rem;
+      border: 1px solid;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+    }
+
+    .banner-danger { background: var(--danger-bg); border-color: var(--danger-border); color: #991b1b; }
+    .banner-warn { background: var(--warn-bg); border-color: var(--warn-border); color: #92400e; }
+    .banner-ok { background: var(--primary-light); border-color: var(--primary-border); color: #115e59; }
+    .banner-blue { background: var(--blue-bg); border-color: var(--blue-border); color: #1e40af; }
+
+    /* Score Box */
+    .score-summary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 1rem 1.15rem;
+      border-radius: 12px;
+      margin-top: 1rem;
+      border: 1.5px solid;
+    }
+
+    .score-num {
+      font-size: 1.75rem;
+      font-weight: 800;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Reference */
+    details.ref-box {
+      margin-top: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      background: #f8fafc;
+      overflow: hidden;
+    }
+
+    details.ref-box summary {
+      padding: 0.75rem 1rem;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    details.ref-box summary::-webkit-details-marker { display: none; }
+    details.ref-box summary::after {
+      content: "+";
+      font-size: 1.1rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    details.ref-box[open] summary::after { content: "−"; }
+
+    .ref-content {
+      padding: 0 1rem 0.95rem;
+      font-size: 0.83rem;
+      color: #334155;
+      border-top: 1px solid var(--border);
+      padding-top: 0.75rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    /* Strategy Split */
+    .strategy-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.85rem;
+    }
+
+    @media (max-width: 620px) {
+      .strategy-cols { grid-template-columns: 1fr; }
+      .step-name { display: none; }
+    }
+
+    .strat-box {
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 0.85rem;
+      background: #fcfcfd;
+    }
+
+    .strat-box h4 {
+      font-size: 0.84rem;
+      margin-bottom: 0.55rem;
+      color: var(--text);
+    }
+
+    .mini-check {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      padding: 0.35rem 0;
+      cursor: pointer;
+    }
+
+    .mini-check input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+    /* Journal Output */
+    .journal-box {
+      background: #0f172a;
+      color: #f8fafc;
+      border-radius: 12px;
+      padding: 1.1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      margin-top: 0.75rem;
+    }
+
+    html[dir="rtl"] .journal-box {
+      font-family: 'Vazirmatn', Tahoma, sans-serif;
+    }
+
+    /* Navigation Footer */
+    .nav-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.65rem 1.25rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .btn-primary:hover { opacity: 0.93; }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 0.6rem 1.1rem;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-secondary:hover { border-color: var(--border-hover); }
+    .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+  </style>
 </head>
-<body class="bg-gray-50 text-gray-800 font-sans antialiased selection:bg-amber-100 selection:text-amber-900">
+<body>
 
-    <!-- Topp-header med språkväljare -->
-    <header class="bg-slateHeader text-white border-b-4 border-warmGold shadow-md">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-                <div>
-                    <p data-i18n="header_kicker" class="text-xs uppercase tracking-widest text-gray-400 font-semibold mb-1">
-                        Kliniskt beslutsstöd &bull; ESC 2024 / VISS Region Stockholm
-                    </p>
-                    <h1 data-i18n="header_title" class="serif-title text-2xl sm:text-3xl font-normal text-white leading-tight">
-                        Tänk <span class="text-warmGold font-bold">CARE</span> vid förmaksflimmer
-                    </h1>
-                    <p data-i18n="header_subtitle" class="text-sm text-gray-300 italic mt-1">
-                        Från första bedömning till uppföljning &bull; Baserat på föreläsning av med. dr Joakim Olbers
-                    </p>
-                </div>
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="logo">AF</div>
+      <div>
+        <div class="brand-title">CARE-AF</div>
+        <div class="brand-sub" data-i18n="subtitle">ESC 2024 • Kliniskt beslutsstöd</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <div class="lang-bar">
+        <button class="lang-btn active" onclick="setLang('sv')" id="lang-sv">SV</button>
+        <button class="lang-btn" onclick="setLang('en')" id="lang-en">EN</button>
+        <button class="lang-btn" onclick="setLang('fa')" id="lang-fa">فارسی</button>
+      </div>
+      <button class="btn-ghost" onclick="resetAll()" data-i18n="reset">Återställ</button>
+    </div>
+  </div>
+</header>
 
-                <div class="flex flex-wrap items-center gap-3 no-print">
-                    <!-- Språkväljare (Svenska / English / فارسی) -->
-                    <div class="inline-flex rounded-lg bg-gray-800 p-1 border border-gray-700" role="group" aria-label="Språkväljare">
-                        <button type="button" id="lang-btn-sv" onclick="setLanguage('sv')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md bg-warmGold text-white transition">
-                            Svenska
-                        </button>
-                        <button type="button" id="lang-btn-en" onclick="setLanguage('en')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md text-gray-300 hover:text-white transition">
-                            English
-                        </button>
-                        <button type="button" id="lang-btn-fa" onclick="setLanguage('fa')" class="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-md text-gray-300 hover:text-white transition" style="font-family: 'Vazirmatn', Tahoma, sans-serif;">
-                            فارسی
-                        </button>
-                    </div>
+<nav class="stepper" id="stepper">
+  <button class="step-tab active" onclick="goStep(0)">
+    <span class="step-letter">1</span>
+    <span class="step-name" data-i18n="nav1">Bedömning</span>
+  </button>
+  <button class="step-tab" onclick="goStep(1)">
+    <span class="step-letter">C</span>
+    <span class="step-name" data-i18n="nav2">Samsjuklighet</span>
+  </button>
+  <button class="step-tab" onclick="goStep(2)">
+    <span class="step-letter">A</span>
+    <span class="step-name" data-i18n="nav3">Stroke (CHA₂DS₂-VA)</span>
+  </button>
+  <button class="step-tab" onclick="goStep(3)">
+    <span class="step-letter">R</span>
+    <span class="step-name" data-i18n="nav4">Symtom & Rytm</span>
+  </button>
+  <button class="step-tab" onclick="goStep(4)">
+    <span class="step-letter">E</span>
+    <span class="step-name" data-i18n="nav5">Uppföljning & Journal</span>
+  </button>
+</nav>
 
-                    <button type="button" onclick="resetForm()" class="px-3.5 py-2 bg-gray-700 hover:bg-gray-600 text-white text-xs sm:text-sm font-medium rounded-lg transition shadow-sm flex items-center gap-2">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
-                        <span data-i18n="btn_reset">Återställ formulär</span>
-                    </button>
-                    <button type="button" onclick="window.print()" class="px-3.5 py-2 bg-warmGold hover:bg-amber-700 text-white text-xs sm:text-sm font-medium rounded-lg transition shadow-sm flex items-center gap-2">
-                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-                        <span data-i18n="btn_print">Skriv ut</span>
-                    </button>
-                </div>
+<main>
+  <div class="card">
+
+    <!-- STEP 1: INITIAL ASSESSMENT -->
+    <div class="step-panel active" id="step-0">
+      <div class="step-header">
+        <div class="step-kicker" data-i18n="s1_kicker">Steg 1 • Innan CARE</div>
+        <h2 data-i18n="s1_title">Första bedömning & Kartläggning</h2>
+        <p class="step-desc" data-i18n="s1_desc">Avgör vårdnivå och klassificera flimmertyp samt symtomgrad.</p>
+      </div>
+
+      <div class="section-group">
+        <span class="group-label" data-i18n="s1_triage">Akut eller poliklinisk handläggning?</span>
+        <div class="option-grid">
+          <div class="opt-card danger" id="card-acute" onclick="toggleBool('acute')">
+            <div class="check-dot"></div>
+            <div>
+              <span class="opt-title" data-i18n="acute_t">Akut påverkad / subakut konvertering</span>
+              <span class="opt-sub" data-i18n="acute_s">Hemodynamisk påverkan, uttalade symtom eller mycket hög frekvens</span>
             </div>
-
-            <!-- Snabbnavigering -->
-            <nav class="mt-5 pt-4 border-t border-gray-700 flex flex-wrap gap-2 text-xs sm:text-sm no-print">
-                <a href="#steg-1" data-i18n="nav_step1" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition">1. Första bedömning</a>
-                <a href="#steg-c" data-i18n="nav_step_c" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">C</span> – Samsjuklighet</a>
-                <a href="#steg-a" data-i18n="nav_step_a" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">A</span> – CHA₂DS₂-VA</a>
-                <a href="#steg-r" data-i18n="nav_step_r" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">R</span> – Frekvens / Rytm</a>
-                <a href="#steg-e" data-i18n="nav_step_e" class="px-3 py-1.5 rounded-md bg-gray-800 hover:bg-gray-700 text-gray-200 transition"><span class="text-warmGold font-bold">E</span> – Uppföljning</a>
-            </nav>
-        </div>
-    </header>
-
-    <!-- Huvudinnehåll: 2-kolumnslayout på desktop -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
-            
-            <!-- VÄNSTER KOLUMN: Klinisk algoritm -->
-            <div class="lg:col-span-8 space-y-8">
-
-                <!-- BAKGRUNDSINFO -->
-                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 text-sm">
-                    <div class="flex items-center gap-3">
-                        <span class="serif-title text-2xl font-bold text-warmGold" dir="ltr">3 %</span>
-                        <span data-i18n="bg_prev" class="text-gray-600 leading-snug">av vuxna i Sverige har FF<br><span class="text-xs text-gray-400">Livstidsrisk: 1 av 3 individer</span></span>
-                    </div>
-                    <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
-                    <div class="flex items-center gap-3">
-                        <span class="serif-title text-2xl font-bold text-slateHeader" dir="ltr">&times; 2</span>
-                        <span data-i18n="bg_mort" class="text-gray-600 leading-snug">Ungefär dubblerad dödlighet<br><span class="text-xs text-gray-400">Även justerat för riskfaktorer</span></span>
-                    </div>
-                    <div class="h-8 w-px bg-gray-200 hidden sm:block"></div>
-                    <div data-i18n="bg_care" class="text-xs text-gray-500 max-w-xs">
-                        <strong>CARE-AF (ESC 2024):</strong> Comorbidity &bull; Avoid stroke &bull; Reduce symptoms &bull; Evaluation.
-                    </div>
-                </div>
-
-                <!-- ========================================================= -->
-                <!-- STEG 1: FÖRSTA BEDÖMNING & KARTLÄGGNING (INNAN CARE)       -->
-                <!-- ========================================================= -->
-                <section id="steg-1" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
-                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200">
-                        <p data-i18n="s1_kicker" class="text-xs uppercase tracking-wider font-semibold text-warmGold">Innan CARE &bull; Steg 1</p>
-                        <h2 data-i18n="s1_title" class="serif-title text-xl text-slateHeader mt-0.5">Första bedömning: Akut eller poliklinisk handläggning?</h2>
-                    </div>
-
-                    <div class="p-5 sm:p-6 space-y-6">
-                        <!-- Akutbedömning -->
-                        <div class="space-y-3">
-                            <label class="flex items-start gap-3 p-3.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                <input type="checkbox" id="akut-check" onchange="updateAll()" class="mt-1 w-5 h-5 rounded shrink-0">
-                                <div>
-                                    <span data-i18n="s1_acute_q" class="font-semibold text-gray-900 block">Hemodynamisk påverkan, uttalade symtom eller mycket hög hjärtfrekvens?</span>
-                                    <span data-i18n="s1_acute_sub" class="text-sm text-gray-600">Eller finns indikation för subakut konvertering?</span>
-                                </div>
-                            </label>
-
-                            <!-- Varningsruta vid Akut = JA -->
-                            <div id="akut-alert" class="hidden bg-red-50 border-s-4 border-red-600 p-4 rounded-e-lg shadow-sm">
-                                <div class="flex items-center gap-3">
-                                    <svg class="w-6 h-6 text-red-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
-                                    <div>
-                                        <h3 data-i18n="s1_acute_alert_title" class="font-bold text-red-900 text-base">REMISS TILL AKUTMOTTAGNING</h3>
-                                        <p data-i18n="s1_acute_alert_desc" class="text-sm text-red-800 mt-0.5">Patienten uppvisar akuta tecken eller behov av subakut konvertering och ska handläggas akut.</p>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Poliklinisk handläggning & Nydiagnostiserat -->
-                            <div id="poliklinisk-box" class="ps-0 sm:ps-4 border-s-2 border-gray-200 space-y-3">
-                                <p data-i18n="s1_outpatient_lbl" class="text-xs font-semibold uppercase tracking-wider text-gray-500">Om NEJ &rarr; Poliklinisk handläggning:</p>
-                                <label class="flex items-start gap-3 p-3.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                    <input type="checkbox" id="nydiag-check" onchange="updateAll()" class="mt-1 w-5 h-5 rounded shrink-0">
-                                    <div>
-                                        <span data-i18n="s1_new_q" class="font-semibold text-gray-900 block">Nydiagnostiserat förmaksflimmer?</span>
-                                        <span data-i18n="s1_new_sub" class="text-sm text-gray-600">Första diagnostiserade episoden av förmaksflimmer.</span>
-                                    </div>
-                                </label>
-
-                                <div id="nydiag-alert" class="hidden bg-vissBlue border-s-4 border-vissBlueDark p-4 rounded-e-lg">
-                                    <h4 data-i18n="s1_new_alert_title" class="font-bold text-vissBlueDark text-sm">Åtgärd vid nydiagnostiserat FF:</h4>
-                                    <p data-i18n="s1_new_alert_desc" class="text-sm text-gray-800 mt-1">&bull; <strong>Lab</strong> (blodstatus, elstatus/krea, leverstatus, TSH, glukos/HbA1c, ev. NT-proBNP)<br>&bull; <strong>Ekokardiografi (UCG)</strong><br>&bull; <strong>Överväg remiss till kardiolog</strong> (särskilt vid yngre ålder, symtomatiskt FF eller hjärtsvikt)</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="border-gray-200">
-
-                        <!-- Typ av flimmer & Flimmerbörda -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            <div>
-                                <h3 data-i18n="s1_type_title" class="font-semibold text-gray-900 mb-2">Typ av förmaksflimmer</h3>
-                                <div class="space-y-2">
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
-                                        <input type="radio" name="ff-typ" value="first_episode" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                        <div>
-                                            <span data-i18n="type_first" class="font-medium text-sm text-gray-900 block">Första diagnostiserade episoden</span>
-                                            <span data-i18n="type_first_sub" class="text-xs text-gray-500">Nydiagnostiserat FF oavsett duration eller symtom</span>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
-                                        <input type="radio" name="ff-typ" value="paroxysmal" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                        <div>
-                                            <span data-i18n="type_parox" class="font-medium text-sm text-gray-900 block">Paroxysmalt</span>
-                                            <span data-i18n="type_parox_sub" class="text-xs text-gray-500">Självterminerande, vanligen &le; 48 timmar (upp till 7 dygn)</span>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
-                                        <input type="radio" name="ff-typ" value="persistent" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                        <div>
-                                            <span data-i18n="type_pers" class="font-medium text-sm text-gray-900 block">Persisterande</span>
-                                            <span data-i18n="type_pers_sub" class="text-xs text-gray-500">&gt; 7 dagar eller behov av konvertering</span>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
-                                        <input type="radio" name="ff-typ" value="longstanding" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                        <div>
-                                            <span data-i18n="type_long" class="font-medium text-sm text-gray-900 block">Långvarigt persisterande</span>
-                                            <span data-i18n="type_long_sub" class="text-xs text-gray-500">Kontinuerligt FF &gt; 1 år där rytmkontroll övervägs</span>
-                                        </div>
-                                    </label>
-                                    <label class="flex items-start gap-2.5 p-2.5 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer">
-                                        <input type="radio" name="ff-typ" value="permanent" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                        <div>
-                                            <span data-i18n="type_perm" class="font-medium text-sm text-gray-900 block">Permanent</span>
-                                            <span data-i18n="type_perm_sub" class="text-xs text-gray-500">Accepterat flimmer, ingen rytmkontroll eftersträvas</span>
-                                        </div>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <div class="bg-vissBlue/60 rounded-xl p-4 border border-blue-100 flex flex-col justify-between">
-                                <div>
-                                    <p data-i18n="burden_kicker" class="text-xs uppercase tracking-wider font-semibold text-warmGold">Flimmerbörda</p>
-                                    <h3 data-i18n="burden_title" class="serif-title text-base text-slateHeader mt-1">Hur ofta kommer episoderna – och hur länge sitter de i?</h3>
-                                    <p data-i18n="burden_sub" class="text-xs text-gray-600 mt-1 mb-3">Bedöms framför allt genom anamnesen – en ungefärlig uppskattning räcker.</p>
-                                    
-                                    <!-- Snabbval för flimmerbörda -->
-                                    <div class="flex flex-wrap gap-1.5 mb-3 no-print">
-                                        <button type="button" data-i18n="burden_btn1" onclick="setBurdenKey('burden_preset_1')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Enstaka episoder/år</button>
-                                        <button type="button" data-i18n="burden_btn2" onclick="setBurdenKey('burden_preset_2')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Månatliga episoder</button>
-                                        <button type="button" data-i18n="burden_btn3" onclick="setBurdenKey('burden_preset_3')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Veckovisa episoder</button>
-                                        <button type="button" data-i18n="burden_btn4" onclick="setBurdenKey('burden_preset_4')" class="text-xs bg-white hover:bg-gray-100 border border-gray-300 px-2.5 py-1 rounded-md text-gray-700 transition">Kontinuerligt</button>
-                                    </div>
-                                </div>
-                                <div>
-                                    <label for="flimmerborda-text" class="sr-only">Flimmerbörda</label>
-                                    <textarea id="flimmerborda-text" rows="3" oninput="onBurdenInput()" placeholder="T.ex. 2–3 episoder per månad, sitter i ca 4–6 timmar..." class="w-full rounded-lg border-gray-300 border p-2.5 text-sm focus:ring-2 focus:ring-warmGold focus:border-warmGold outline-none"></textarea>
-                                </div>
-                            </div>
-                        </div>
-
-                        <hr class="border-gray-200">
-
-                        <!-- Symtomgrad (EHRA-klass) -->
-                        <div>
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                                <div>
-                                    <h3 data-i18n="ehra_title" class="font-semibold text-gray-900">Symtomgrad enligt EHRA-klass</h3>
-                                    <p data-i18n="ehra_sub" class="text-xs text-gray-500">Patientens symtom och besvär styr mycket av den fortsatta behandlingen.</p>
-                                </div>
-                            </div>
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                    <input type="radio" name="ehra" value="ehra1" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                    <div>
-                                        <span class="font-bold text-sm text-slateHeader" dir="ltr">EHRA I</span>
-                                        <p data-i18n="ehra1_desc" class="text-xs text-gray-600 mt-0.5">Inga symtom</p>
-                                    </div>
-                                </label>
-                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                    <input type="radio" name="ehra" value="ehra2" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                    <div>
-                                        <span class="font-bold text-sm text-slateHeader" dir="ltr">EHRA II</span>
-                                        <p data-i18n="ehra2_desc" class="text-xs text-gray-600 mt-0.5">Lindriga symtom – normal daglig aktivitet påverkas inte</p>
-                                    </div>
-                                </label>
-                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                    <input type="radio" name="ehra" value="ehra3" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                    <div>
-                                        <span class="font-bold text-sm text-slateHeader" dir="ltr">EHRA III</span>
-                                        <p data-i18n="ehra3_desc" class="text-xs text-gray-600 mt-0.5">Svåra symtom – normal daglig aktivitet påverkas</p>
-                                    </div>
-                                </label>
-                                <label class="flex items-start gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer transition">
-                                    <input type="radio" name="ehra" value="ehra4" onchange="updateAll()" class="mt-1 w-4 h-4 shrink-0">
-                                    <div>
-                                        <span class="font-bold text-sm text-slateHeader" dir="ltr">EHRA IV</span>
-                                        <p data-i18n="ehra4_desc" class="text-xs text-gray-600 mt-0.5">Invalidiserande symtom – normal daglig aktivitet kan inte utföras</p>
-                                    </div>
-                                </label>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========================================================= -->
-                <!-- STEG 2: C – COMORBIDITY (SAMSJUKLIGHET & RISKFAKTORER)    -->
-                <!-- ========================================================= -->
-                <section id="steg-c" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
-                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
-                        <span class="serif-title text-3xl font-bold text-warmGold" dir="ltr">C</span>
-                        <div>
-                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500" dir="ltr">Comorbidity and risk factor management</p>
-                            <h2 data-i18n="c_title" class="serif-title text-xl text-slateHeader">Behandla riskfaktorer och samsjuklighet först</h2>
-                        </div>
-                    </div>
-
-                    <div class="p-5 sm:p-6 space-y-5">
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
-                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded shrink-0" data-key="c_htn" onchange="updateAll()">
-                                <div>
-                                    <span data-i18n="c_htn_title" class="font-bold text-gray-900 block">Hypertoni</span>
-                                    <span data-i18n="c_htn_sub" class="text-xs text-gray-600">Blodtrycksbehandling</span>
-                                </div>
-                            </label>
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
-                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded shrink-0" data-key="c_hf" onchange="updateAll()">
-                                <div>
-                                    <span data-i18n="c_hf_title" class="font-bold text-gray-900 block">Hjärtsvikt</span>
-                                    <span data-i18n="c_hf_sub" class="text-xs text-gray-600">Optimerad sviktbehandling</span>
-                                </div>
-                            </label>
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
-                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded shrink-0" data-key="c_obes" onchange="updateAll()">
-                                <div>
-                                    <span data-i18n="c_obes_title" class="font-bold text-gray-900 block">Övervikt / obesitas</span>
-                                    <span data-i18n="c_obes_sub" class="text-xs text-gray-600">Viktnedgång</span>
-                                </div>
-                            </label>
-                            <label class="flex items-start gap-3 p-3.5 rounded-xl bg-vissBlue/50 border border-blue-100 hover:bg-vissBlue cursor-pointer transition">
-                                <input type="checkbox" class="comorb-check mt-1 w-5 h-5 rounded shrink-0" data-key="c_alc" onchange="updateAll()">
-                                <div>
-                                    <span data-i18n="c_alc_title" class="font-bold text-gray-900 block">Alkohol</span>
-                                    <span data-i18n="c_alc_sub" class="text-xs text-gray-600">Minskad konsumtion</span>
-                                </div>
-                            </label>
-                        </div>
-
-                        <!-- Övriga riskfaktorer -->
-                        <div class="pt-1">
-                            <p data-i18n="c_other_lbl" class="text-xs font-semibold text-gray-600 mb-2">Övriga viktiga faktorer att åtgärda:</p>
-                            <div class="flex flex-wrap gap-3">
-                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
-                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded shrink-0" data-key="c_dm" onchange="updateAll()">
-                                    <span data-i18n="c_dm_title">Diabetes</span>
-                                </label>
-                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
-                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded shrink-0" data-key="c_osa" onchange="updateAll()">
-                                    <span data-i18n="c_osa_title">Sömnapné</span>
-                                </label>
-                                <label class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-gray-200 hover:bg-gray-50 cursor-pointer text-sm">
-                                    <input type="checkbox" class="comorb-check w-4 h-4 rounded shrink-0" data-key="c_inact" onchange="updateAll()">
-                                    <span data-i18n="c_inact_title">Fysisk inaktivitet</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Klinisk vinst -->
-                        <div class="bg-warmGoldLight border border-amber-200/80 rounded-lg p-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
-                            <div>
-                                <span data-i18n="c_ben1_title" class="font-bold text-slateHeader flex items-center gap-1.5">
-                                    <span class="text-warmGold">&mdash;</span> Bättre prognos
-                                </span>
-                                <p data-i18n="c_ben1_sub" class="text-xs text-gray-600 mt-0.5 ps-4">Minskad sjuklighet och död.</p>
-                            </div>
-                            <div>
-                                <span data-i18n="c_ben2_title" class="font-bold text-slateHeader flex items-center gap-1.5">
-                                    <span class="text-warmGold">&mdash;</span> Mindre flimmer
-                                </span>
-                                <p data-i18n="c_ben2_sub" class="text-xs text-gray-600 mt-0.5 ps-4">Lägre flimmerbörda och färre recidiv.</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========================================================= -->
-                <!-- STEG 3: A – AVOID STROKE (CHA₂DS₂-VA KALKYLATOR)          -->
-                <!-- ========================================================= -->
-                <section id="steg-a" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
-                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center justify-between gap-4">
-                        <div class="flex items-center gap-4">
-                            <span class="serif-title text-3xl font-bold text-warmGold" dir="ltr">A</span>
-                            <div>
-                                <p class="text-xs uppercase tracking-wider font-semibold text-gray-500" dir="ltr">Avoid stroke and thromboembolism</p>
-                                <h2 data-i18n="a_title" class="serif-title text-xl text-slateHeader">Skatta strokerisken med CHA₂DS₂-VA</h2>
-                            </div>
-                        </div>
-                        <div class="text-center shrink-0 bg-white px-4 py-2 rounded-xl border border-gray-200 shadow-sm">
-                            <span data-i18n="a_total_lbl" class="text-xs text-gray-500 block">Totalpoäng</span>
-                            <span id="chadsva-score-badge" class="serif-title text-2xl font-bold text-warmGold">0 p</span>
-                        </div>
-                    </div>
-
-                    <div class="p-5 sm:p-6 space-y-6">
-                        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
-                            <!-- Riskfaktortabell -->
-                            <div class="md:col-span-7 divide-y divide-gray-200 border border-gray-200 rounded-xl overflow-hidden">
-                                <div class="bg-gray-50 px-4 py-2 flex justify-between text-xs font-semibold uppercase tracking-wider text-gray-500">
-                                    <span data-i18n="a_col_factor">Riskfaktor</span>
-                                    <span data-i18n="a_col_points">Poäng</span>
-                                </div>
-                                
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="1" data-key="chads_hf" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_hf_lbl" class="text-sm font-medium text-gray-800">Hjärtsvikt</span>
-                                    </div>
-                                    <span class="font-bold text-gray-700" dir="ltr">1</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="1" data-key="chads_htn" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_htn_lbl" class="text-sm font-medium text-gray-800">Hypertoni</span>
-                                    </div>
-                                    <span class="font-bold text-gray-700" dir="ltr">1</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-amber-50/40 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" id="age-75" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="2" data-key="chads_age75" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_age75_lbl" class="text-sm font-medium text-gray-900">Ålder &ge; 75 år</span>
-                                    </div>
-                                    <span class="font-bold text-warmGold text-base" dir="ltr">2</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="1" data-key="chads_dm" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_dm_lbl" class="text-sm font-medium text-gray-800">Diabetes</span>
-                                    </div>
-                                    <span class="font-bold text-gray-700" dir="ltr">1</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-amber-50/40 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="2" data-key="chads_stroke" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_stroke_lbl" class="text-sm font-medium text-gray-900">Stroke / TIA / tromboembolism</span>
-                                    </div>
-                                    <span class="font-bold text-warmGold text-base" dir="ltr">2</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="1" data-key="chads_vasc" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_vasc_lbl" class="text-sm font-medium text-gray-800">Vaskulär sjukdom</span>
-                                    </div>
-                                    <span class="font-bold text-gray-700" dir="ltr">1</span>
-                                </label>
-
-                                <label class="flex items-center justify-between px-4 py-3 hover:bg-gray-50 cursor-pointer transition">
-                                    <div class="flex items-center gap-3">
-                                        <input type="checkbox" id="age-65" class="chadsva-check w-5 h-5 rounded shrink-0" data-points="1" data-key="chads_age65" onchange="handleChadsChange(this)">
-                                        <span data-i18n="chads_age65_lbl" class="text-sm font-medium text-gray-800">Ålder 65–74 år</span>
-                                    </div>
-                                    <span class="font-bold text-gray-700" dir="ltr">1</span>
-                                </label>
-                            </div>
-
-                            <!-- Höger infobox -->
-                            <div class="md:col-span-5 space-y-4">
-                                <div class="bg-vissBlue rounded-xl p-4 border border-blue-100">
-                                    <p data-i18n="a_new_kicker" class="text-xs uppercase tracking-wider font-bold text-warmGold">Nytt i ESC 2024</p>
-                                    <p data-i18n="a_new_title" class="serif-title text-base text-slateHeader mt-1">
-                                        <span class="text-warmGold font-bold">CHA₂DS₂-VA</span> ersätter CHA₂DS₂-VASc.
-                                    </p>
-                                    <p data-i18n="a_new_sub" class="text-xs text-gray-700 mt-1.5 font-medium">Kön ingår inte längre i skattningen.</p>
-                                </div>
-
-                                <!-- Dynamiskt beslutsstöd för antikoagulation -->
-                                <div id="anticoag-result-box" class="rounded-xl p-4 border-2 border-gray-200 bg-gray-50 transition-all"></div>
-
-                                <!-- Val av antikoagulation för journalen -->
-                                <div class="border border-gray-200 rounded-xl p-3.5 bg-white">
-                                    <label for="ak-val" data-i18n="a_select_lbl" class="block text-xs font-semibold text-gray-700 mb-1.5">Planerad/pågående antikoagulation:</label>
-                                    <select id="ak-val" onchange="updateAll()" class="w-full text-sm border border-gray-300 rounded-lg p-2 bg-white focus:ring-2 focus:ring-warmGold outline-none">
-                                        <option value="none" data-i18n="ak_opt_none">Ej indicerat (0 p)</option>
-                                        <option value="doac" data-i18n="ak_opt_doac">DOAK (förstahandsval)</option>
-                                        <option value="warfarin" data-i18n="ak_opt_warfarin">Warfarin (mekanisk klaff / signifikant mitralstenos)</option>
-                                        <option value="abstain" data-i18n="ak_opt_abstain">Avstår antikoagulation (individuell nytta/risk-bedömning)</option>
-                                    </select>
-                                    <label class="flex items-center gap-2 mt-2.5 text-xs text-gray-700 cursor-pointer">
-                                        <input type="checkbox" id="bleed-check" onchange="updateAll()" class="w-4 h-4 rounded shrink-0">
-                                        <span data-i18n="a_bleed_lbl">Blödningsrisk värderad och åtgärdad</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Viktiga kliniska påminnelser kring A -->
-                        <div data-i18n="a_footer_note" class="bg-gray-50 rounded-lg p-3.5 border border-gray-200 text-xs text-gray-600 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                            <span><strong>DOAK är förstahandsval.</strong> Warfarin vid mekanisk klaff eller signifikant mitralstenos.</span>
-                            <span class="text-gray-500">Risken för tromboembolism är likvärdig vid paroxysmalt, persisterande &amp; permanent FF (samt asymtomatiskt/symtomatiskt).</span>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========================================================= -->
-                <!-- STEG 4: R – REDUCE SYMPTOMS (FREKVENS ELLER RYTM)         -->
-                <!-- ========================================================= -->
-                <section id="steg-r" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
-                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
-                        <span class="serif-title text-3xl font-bold text-warmGold" dir="ltr">R</span>
-                        <div>
-                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500" dir="ltr">Reduce symptoms by rate and rhythm control</p>
-                            <h2 data-i18n="r_title" class="serif-title text-xl text-slateHeader">Frekvenskontroll eller rytmkontroll?</h2>
-                        </div>
-                    </div>
-
-                    <div class="p-5 sm:p-6 space-y-6">
-                        <!-- Jämförelse: Vad talar för respektive strategi? -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <!-- Talar för Frekvenskontroll -->
-                            <div class="bg-vissBeige/70 rounded-xl p-4 border border-stone-200">
-                                <p data-i18n="r_favors" class="text-xs uppercase tracking-wider font-semibold text-gray-500">Talar för</p>
-                                <h3 data-i18n="r_rate_title" class="serif-title text-lg text-slateHeader mb-3">Frekvenskontroll</h3>
-                                <div class="space-y-2 text-sm">
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rate_f1">Hög ålder eller skörhet</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rate_f2">Lång flimmerduration</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rate_f3">Permanent förmaksflimmer</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rate-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rate_f4">Inga eller lindriga symtom</span>
-                                    </label>
-                                </div>
-                            </div>
-
-                            <!-- Talar för Rytm- och frekvenskontroll -->
-                            <div class="bg-vissBlue/70 rounded-xl p-4 border border-blue-100">
-                                <p data-i18n="r_favors" class="text-xs uppercase tracking-wider font-semibold text-gray-500">Talar för</p>
-                                <h3 data-i18n="r_rhythm_title" class="serif-title text-lg text-slateHeader mb-3">Rytm- och frekvenskontroll</h3>
-                                <div class="space-y-2 text-sm">
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rhythm_f1">Nydiagnostiserat förmaksflimmer</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rhythm_f2">Lägre ålder</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rhythm_f3">Symtomatiskt förmaksflimmer</span>
-                                    </label>
-                                    <label class="flex items-center gap-2.5 cursor-pointer">
-                                        <input type="checkbox" class="rhythm-factor w-4 h-4 rounded shrink-0" onchange="updateStrategyGuidance()">
-                                        <span data-i18n="r_rhythm_f4">Hjärtsvikt</span>
-                                    </label>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Dynamisk vägledning + Val av strategi -->
-                        <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                            <div>
-                                <p id="strategy-hint" class="text-sm font-medium text-gray-800"></p>
-                            </div>
-                            <div class="flex flex-wrap gap-2 shrink-0">
-                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 cursor-pointer text-sm font-semibold">
-                                    <input type="radio" name="strategi" value="rate" onchange="updateAll()" class="w-4 h-4 shrink-0">
-                                    <span data-i18n="r_choose_rate">Välj Frekvenskontroll</span>
-                                </label>
-                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg border border-gray-300 bg-white hover:bg-gray-50 cursor-pointer text-sm font-semibold">
-                                    <input type="radio" name="strategi" value="rhythm" onchange="updateAll()" class="w-4 h-4 shrink-0">
-                                    <span data-i18n="r_choose_rhythm">Välj Rytmkontroll</span>
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- Flikar för Verktyg: Frekvenskontroll vs Rytmkontroll -->
-                        <div>
-                            <div class="flex border-b border-gray-200 mb-4 no-print">
-                                <button type="button" id="tab-btn-rate" data-i18n="tab_rate" onclick="switchToolTab('rate')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-warmGold text-slateHeader transition">
-                                    Verktyg: Frekvenskontroll
-                                </button>
-                                <button type="button" id="tab-btn-rhythm" data-i18n="tab_rhythm" onclick="switchToolTab('rhythm')" class="px-4 py-2.5 text-sm font-semibold border-b-2 border-transparent text-gray-500 hover:text-gray-700 transition">
-                                    Verktyg: Rytmkontroll &amp; Antiarytmika
-                                </button>
-                            </div>
-
-                            <!-- PANEL 1: VERKTYG FÖR FREKVENSKONTROLL -->
-                            <div id="tool-panel-rate" class="space-y-4">
-                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div class="border border-gray-200 rounded-xl p-4">
-                                        <span data-i18n="tool_first" class="text-xs uppercase tracking-wider font-bold text-warmGold">Förstahandsval</span>
-                                        <h4 data-i18n="tool_bb_title" class="serif-title text-lg text-slateHeader mt-1">Betablockerare</h4>
-                                        <p data-i18n="tool_bb_sub" class="text-xs italic text-gray-500 mb-2">bisoprolol, metoprolol</p>
-                                        <p data-i18n="tool_bb_desc" class="text-xs text-gray-700 leading-relaxed">Förstahandsval hos de flesta. Försiktighet vid akut dekompensation och svår astma/obstruktivitet.</p>
-                                    </div>
-                                    <div class="border border-gray-200 rounded-xl p-4">
-                                        <span data-i18n="tool_alt" class="text-xs uppercase tracking-wider font-bold text-gray-400">Alternativ</span>
-                                        <h4 data-i18n="tool_ccb_title" class="serif-title text-lg text-slateHeader mt-1">Kalciumantagonist</h4>
-                                        <p data-i18n="tool_ccb_sub" class="text-xs italic text-gray-500 mb-2">verapamil</p>
-                                        <p data-i18n="tool_ccb_desc" class="text-xs text-gray-700 leading-relaxed">Alternativ till betablockerare vid <strong>EF &ge; 40 %</strong>. <span class="text-red-700 font-medium">Kontraindicerat vid EF &lt; 40 %.</span></p>
-                                    </div>
-                                    <div class="border border-gray-200 rounded-xl p-4">
-                                        <span data-i18n="tool_add" class="text-xs uppercase tracking-wider font-bold text-gray-400">Tillägg</span>
-                                        <h4 data-i18n="tool_dig_title" class="serif-title text-lg text-slateHeader mt-1">Digoxin</h4>
-                                        <p data-i18n="tool_dig_sub" class="text-xs italic text-gray-500 mb-2">kombineras med BB eller Ca-antagonist</p>
-                                        <p data-i18n="tool_dig_desc" class="text-xs text-gray-700 leading-relaxed">Beakta risk för bradykardi. Kontrollera <strong>S-digoxin</strong> frikostigt, särskilt hos äldre och vid nedsatt njurfunktion.</p>
-                                    </div>
-                                </div>
-
-                                <!-- Behandlingsmål -->
-                                <div class="bg-vissBlue rounded-xl p-4 flex flex-col sm:flex-row sm:items-center gap-3 border border-blue-100">
-                                    <span data-i18n="tool_goal_kicker" class="text-xs uppercase tracking-wider font-bold text-warmGold shrink-0">Behandlingsmål</span>
-                                    <p data-i18n="tool_goal_desc" class="text-sm font-semibold text-slateHeader">
-                                        Vilofrekvens &lt; 110/min &ndash; eller &lt; 80/min vid symtom eller vänsterkammarpåverkan.
-                                    </p>
-                                </div>
-                                <p data-i18n="tool_his_note" class="text-xs text-gray-500">His-ablation är ett ovanligt alternativ. Rådgör med kardiolog eller internmedicinare vid osäkerhet.</p>
-                            </div>
-
-                            <!-- PANEL 2: VERKTYG FÖR RYTMKONTROLL & LÄKEMEDEL -->
-                            <div id="tool-panel-rhythm" class="hidden space-y-4">
-                                <div class="grid grid-cols-1 md:grid-cols-12 gap-4">
-                                    <div class="md:col-span-7 space-y-3">
-                                        <div class="border border-gray-200 rounded-xl p-3.5">
-                                            <h4 data-i18n="rhy_ecv_title" class="font-bold text-sm text-slateHeader">&mdash; Elkonvertering</h4>
-                                            <p data-i18n="rhy_ecv_desc" class="text-xs text-gray-700 mt-1">Inom 24 timmar utan antikoagulation &ndash; annars minst 3 veckors adekvat förbehandling.</p>
-                                        </div>
-                                        <div class="border border-gray-200 rounded-xl p-3.5">
-                                            <h4 data-i18n="rhy_pcv_title" class="font-bold text-sm text-slateHeader">&mdash; Farmakologisk konvertering</h4>
-                                            <p data-i18n="rhy_pcv_desc" class="text-xs text-gray-700 mt-1">Alternativ till elkonvertering.</p>
-                                        </div>
-                                        <div class="border border-gray-200 rounded-xl p-3.5">
-                                            <h4 data-i18n="rhy_aad_title" class="font-bold text-sm text-slateHeader">&mdash; Antiarytmika</h4>
-                                            <p data-i18n="rhy_aad_desc" class="text-xs text-gray-700 mt-1">Dronedaron, amiodaron, sotalol, flekainid. <strong>Initieras och följs av kardiolog!</strong> Beakta nya kontraindikationer (hjärtsvikt, ischemisk hjärtsjukdom, njursvikt, QT-förlängning). Sätt ut vid permanent flimmer (efter kontakt med kardiolog).</p>
-                                        </div>
-                                        <div class="border border-gray-200 rounded-xl p-3.5">
-                                            <h4 data-i18n="rhy_pvi_title" class="font-bold text-sm text-slateHeader">&mdash; Lungvensisolering</h4>
-                                            <p data-i18n="rhy_pvi_desc" class="text-xs text-gray-700 mt-1">Kateterablation (remiss till kardiologisk öppenvårdsmottagning för ställningstagande).</p>
-                                        </div>
-                                    </div>
-
-                                    <!-- 24-timmarsregeln ESC 2024 + Undantag VISS -->
-                                    <div class="md:col-span-5 space-y-3">
-                                        <div class="bg-vissBlue rounded-xl p-4 border border-blue-100">
-                                            <p data-i18n="rhy_24h_kicker" class="text-xs uppercase tracking-wider font-bold text-warmGold">24-timmarsregeln &bull; ESC 2024</p>
-                                            <p data-i18n="rhy_24h_desc" class="serif-title text-base text-slateHeader mt-1.5 leading-snug">
-                                                Ersätter den tidigare 48-timmarsregeln för elkonvertering utan förbehandling.
-                                            </p>
-                                        </div>
-                                        <div class="bg-vissBeige rounded-xl p-4 border border-stone-200">
-                                            <p data-i18n="rhy_exc_kicker" class="text-xs uppercase tracking-wider font-bold text-warmGold">Undantag &bull; VISS</p>
-                                            <p data-i18n="rhy_exc_desc" class="text-xs text-gray-800 mt-1 font-medium">
-                                                Vid CHA₂DS₂-VA 0–1 poäng kan elkonvertering ske upp till 48 timmar.
-                                            </p>
-                                        </div>
-                                        <div class="bg-amber-50 rounded-xl p-4 border border-amber-200">
-                                            <p data-i18n="rhy_obs_kicker" class="text-xs uppercase tracking-wider font-bold text-amber-800">Observera</p>
-                                            <p data-i18n="rhy_obs_desc" class="text-xs text-amber-950 mt-1">
-                                                Antiarytmiska läkemedel kan ge allvarliga biverkningar och ska följas hos kardiolog.
-                                            </p>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Läkemedelsval för journalen -->
-                        <div class="pt-2 border-t border-gray-200">
-                            <label for="med-val" data-i18n="r_med_lbl" class="block text-xs font-semibold text-gray-700 mb-1.5">Vald läkemedelsbehandling / åtgärd för frekvens-/rytmkontroll:</label>
-                            <input type="text" id="med-val" oninput="updateAll()" placeholder="T.ex. Bisoprolol 5 mg x 1 (mål vilofrekvens < 110/min), remiss kardiolog..." class="w-full text-sm border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-warmGold outline-none">
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ========================================================= -->
-                <!-- STEG 5: E – EVALUATION (UPPFÖLJNING)                      -->
-                <!-- ========================================================= -->
-                <section id="steg-e" class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden scroll-mt-6">
-                    <div class="bg-vissBeige px-5 py-4 border-b border-gray-200 flex items-center gap-4">
-                        <span class="serif-title text-3xl font-bold text-warmGold" dir="ltr">E</span>
-                        <div>
-                            <p class="text-xs uppercase tracking-wider font-semibold text-gray-500" dir="ltr">Evaluation and dynamic reassessment</p>
-                            <h2 data-i18n="e_title" class="serif-title text-xl text-slateHeader">Tänk igenom uppföljningen och individualisera</h2>
-                        </div>
-                    </div>
-
-                    <div class="p-5 sm:p-6 space-y-4">
-                        <p data-i18n="e_desc" class="text-sm text-gray-600">Sjukdomsförloppet varierar mycket &ndash; både mellan individer och över tid hos samma individ. Utvärdera och följ upp om och om igen.</p>
-                        
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-warmGold cursor-pointer transition">
-                                <input type="radio" name="uppfoljning" value="3_6m" onchange="updateAll()" class="mt-1.5 w-4 h-4 shrink-0">
-                                <div>
-                                    <span data-i18n="e_opt1_time" class="serif-title text-2xl font-bold text-warmGold block">3–6 mån</span>
-                                    <span data-i18n="e_opt1_kicker" class="text-xs uppercase tracking-wider font-bold text-gray-500 block mt-1">Sköra patienter</span>
-                                    <p data-i18n="e_opt1_desc" class="text-xs text-gray-600 mt-1">Samsjuklighet och hög komplikationsrisk (samt vid DOAK-behandling / njurfunktionskontroll).</p>
-                                </div>
-                            </label>
-
-                            <label class="flex items-start gap-3 p-4 rounded-xl border-2 border-gray-200 hover:border-warmGold cursor-pointer transition">
-                                <input type="radio" name="uppfoljning" value="18m" onchange="updateAll()" class="mt-1.5 w-4 h-4 shrink-0">
-                                <div>
-                                    <span data-i18n="e_opt2_time" class="serif-title text-2xl font-bold text-warmGold block">upp till 1&frac12; år</span>
-                                    <span data-i18n="e_opt2_kicker" class="text-xs uppercase tracking-wider font-bold text-gray-500 block mt-1">Yngre, välreglerade patienter</span>
-                                    <p data-i18n="e_opt2_desc" class="text-xs text-gray-600 mt-1">Få riskfaktorer och utan DOAK.</p>
-                                </div>
-                            </label>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- Att ta med hem -->
-                <div class="bg-slateHeader text-white rounded-xl p-5 sm:p-6 shadow-sm">
-                    <p data-i18n="takehome_kicker" class="text-xs uppercase tracking-widest text-gray-400 font-semibold">Sammanfattning</p>
-                    <h3 data-i18n="takehome_title" class="serif-title text-xl text-white mt-0.5 mb-4">Att ta med hem</h3>
-                    <div class="space-y-3 text-sm">
-                        <div class="flex items-start gap-3 pb-3 border-b border-gray-700">
-                            <span class="serif-title text-lg font-bold text-warmGold">1</span>
-                            <p data-i18n="takehome_1" class="text-gray-200">Tänk CARE vid varje möte med en patient med förmaksflimmer.</p>
-                        </div>
-                        <div class="flex items-start gap-3 pb-3 border-b border-gray-700">
-                            <span class="serif-title text-lg font-bold text-warmGold">2</span>
-                            <p data-i18n="takehome_2" class="text-gray-200">Skapa uppfattning om FF-typ, flimmerbörda och symtomgrad.</p>
-                        </div>
-                        <div class="flex items-start gap-3">
-                            <span class="serif-title text-lg font-bold text-warmGold">3</span>
-                            <p data-i18n="takehome_3" class="text-gray-200">Individualiserad bedömning avseende frekvens- eller rytmkontroll &ndash; kan ändras över tid.</p>
-                        </div>
-                    </div>
-                </div>
-
+          </div>
+          <div class="opt-card" id="card-newaf" onclick="toggleBool('newaf')">
+            <div class="check-dot"></div>
+            <div>
+              <span class="opt-title" data-i18n="newaf_t">Nydiagnostiserat förmaksflimmer</span>
+              <span class="opt-sub" data-i18n="newaf_s">Kräver lab, ekokardiografi och ev. kardiologremiss</span>
             </div>
-
-            <!-- HÖGER KOLUMN: Sticky Klinisk Sammanfattning & Journalanteckningsgenerator -->
-            <aside class="lg:col-span-4 lg:sticky lg:top-6 space-y-4">
-                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden">
-                    <div class="bg-slateHeader text-white px-5 py-4 border-b-2 border-warmGold flex items-center justify-between gap-2">
-                        <div>
-                            <h2 data-i18n="note_panel_title" class="serif-title text-lg font-normal">Journalunderlag</h2>
-                            <p data-i18n="note_panel_sub" class="text-xs text-gray-300">Uppdateras automatiskt i realtid</p>
-                        </div>
-                        <span id="sidebar-chads-pill" class="px-3 py-1 rounded-full bg-warmGold text-white text-xs font-bold shrink-0" dir="ltr">
-                            CHA₂DS₂-VA: 0 p
-                        </span>
-                    </div>
-
-                    <div class="p-4 sm:p-5 space-y-4">
-                        <!-- Snabbstatus-badges -->
-                        <div id="status-badges" class="flex flex-wrap gap-1.5 text-xs"></div>
-
-                        <!-- Textarea med färdig journaltext -->
-                        <div>
-                            <label for="journal-output" data-i18n="note_output_lbl" class="block text-xs font-semibold uppercase tracking-wider text-gray-500 mb-1.5">
-                                Färdig text för TakeCare / Cosmic:
-                            </label>
-                            <textarea id="journal-output" rows="16" readonly class="w-full rounded-lg bg-gray-50 border border-gray-300 p-3 text-xs font-mono text-gray-800 leading-relaxed focus:outline-none"></textarea>
-                        </div>
-
-                        <!-- Kopiera-knapp + Bekräftelsemeddelande -->
-                        <div class="space-y-2 no-print">
-                            <button type="button" onclick="copyJournalText()" class="w-full py-3 px-4 bg-slateHeader hover:bg-gray-800 text-white font-semibold text-sm rounded-lg shadow-sm transition flex items-center justify-center gap-2">
-                                <svg class="w-4 h-4 text-warmGold shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"></path></svg>
-                                <span data-i18n="btn_copy">Kopiera journalanteckning</span>
-                            </button>
-                            <div id="copy-feedback" data-i18n="copy_success" class="hidden text-center text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 py-2 px-3 rounded-lg">
-                                &check; Kopierad till urklipp! Redo att klistra in i journalen.
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </aside>
-
+          </div>
         </div>
-    </main>
+        <div id="triage-alert"></div>
+      </div>
 
-    <footer data-i18n="footer_text" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 text-center text-xs text-gray-400 border-t border-gray-200 mt-8">
-        Kliniskt beslutsstöd baserat på ESC Guidelines 2024, VISS Region Stockholm samt föreläsning av med. dr Joakim Olbers (Allmänläkardagarna nov 2026). Ersätter ej individuell läkarbedömning.
-    </footer>
+      <div class="section-group">
+        <span class="group-label" data-i18n="s1_type">Typ av förmaksflimmer</span>
+        <div class="pill-row" id="pills-aftype"></div>
+      </div>
 
-    <!-- JAVASCRIPT FÖR FLERSPRÅKIGHET (SV/EN/FA), KALKYLATOR & JOURNALGENERATOR -->
-    <script>
-        let currentLang = 'sv';
-        let activeBurdenPresetKey = null;
+      <div class="section-group">
+        <span class="group-label" data-i18n="s1_ehra">Symtomgrad (EHRA-klass)</span>
+        <div class="option-grid" id="grid-ehra"></div>
+      </div>
 
-        const TRANSLATIONS = {
-            sv: {
-                dir: 'ltr',
-                page_title: 'CARE-AF – Kliniskt Beslutsstöd vid Förmaksflimmer',
-                header_kicker: 'Kliniskt beslutsstöd • ESC 2024 / VISS Region Stockholm',
-                header_title: 'Tänk <span class="text-warmGold font-bold">CARE</span> vid förmaksflimmer',
-                header_subtitle: 'Från första bedömning till uppföljning • Baserat på föreläsning av med. dr Joakim Olbers',
-                btn_reset: 'Återställ formulär',
-                btn_print: 'Skriv ut',
-                nav_step1: '1. Första bedömning',
-                nav_step_c: '<span class="text-warmGold font-bold">C</span> – Samsjuklighet',
-                nav_step_a: '<span class="text-warmGold font-bold">A</span> – CHA₂DS₂-VA',
-                nav_step_r: '<span class="text-warmGold font-bold">R</span> – Frekvens / Rytm',
-                nav_step_e: '<span class="text-warmGold font-bold">E</span> – Uppföljning',
-                bg_prev: 'av vuxna i Sverige har FF<br><span class="text-xs text-gray-400">Livstidsrisk: 1 av 3 individer</span>',
-                bg_mort: 'Ungefär dubblerad dödlighet<br><span class="text-xs text-gray-400">Även justerat för riskfaktorer</span>',
-                bg_care: '<strong>CARE-AF (ESC 2024):</strong> Comorbidity • Avoid stroke • Reduce symptoms • Evaluation.',
-                s1_kicker: 'Innan CARE • Steg 1',
-                s1_title: 'Första bedömning: Akut eller poliklinisk handläggning?',
-                s1_acute_q: 'Hemodynamisk påverkan, uttalade symtom eller mycket hög hjärtfrekvens?',
-                s1_acute_sub: 'Eller finns indikation för subakut konvertering?',
-                s1_acute_alert_title: 'REMISS TILL AKUTMOTTAGNING',
-                s1_acute_alert_desc: 'Patienten uppvisar akuta tecken eller behov av subakut konvertering och ska handläggas akut.',
-                s1_outpatient_lbl: 'Om NEJ → Poliklinisk handläggning:',
-                s1_new_q: 'Nydiagnostiserat förmaksflimmer?',
-                s1_new_sub: 'Första diagnostiserade episoden av förmaksflimmer.',
-                s1_new_alert_title: 'Åtgärd vid nydiagnostiserat FF:',
-                s1_new_alert_desc: '• <strong>Lab</strong> (blodstatus, elstatus/krea, leverstatus, TSH, glukos/HbA1c, ev. NT-proBNP)<br>• <strong>Ekokardiografi (UCG)</strong><br>• <strong>Överväg remiss till kardiolog</strong> (särskilt vid yngre ålder, symtomatiskt FF eller hjärtsvikt)',
-                s1_type_title: 'Typ av förmaksflimmer',
-                type_first: 'Första diagnostiserade episoden',
-                type_first_sub: 'Nydiagnostiserat FF oavsett duration eller symtom',
-                type_parox: 'Paroxysmalt',
-                type_parox_sub: 'Självterminerande, vanligen ≤ 48 timmar (upp till 7 dygn)',
-                type_pers: 'Persisterande',
-                type_pers_sub: '> 7 dagar eller behov av konvertering',
-                type_long: 'Långvarigt persisterande',
-                type_long_sub: 'Kontinuerligt FF > 1 år där rytmkontroll övervägs',
-                type_perm: 'Permanent',
-                type_perm_sub: 'Accepterat flimmer, ingen rytmkontroll eftersträvas',
-                burden_kicker: 'Flimmerbörda',
-                burden_title: 'Hur ofta kommer episoderna – och hur länge sitter de i?',
-                burden_sub: 'Bedöms framför allt genom anamnesen – en ungefärlig uppskattning räcker.',
-                burden_btn1: 'Enstaka episoder/år',
-                burden_btn2: 'Månatliga episoder',
-                burden_btn3: 'Veckovisa episoder',
-                burden_btn4: 'Kontinuerligt',
-                burden_preset_1: 'Enstaka korta episoder/år',
-                burden_preset_2: 'Månatliga episoder (timmar)',
-                burden_preset_3: 'Veckovisa/täta episoder',
-                burden_preset_4: 'Kontinuerligt / kroniskt',
-                burden_placeholder: 'T.ex. 2–3 episoder per månad, sitter i ca 4–6 timmar...',
-                ehra_title: 'Symtomgrad enligt EHRA-klass',
-                ehra_sub: 'Patientens symtom och besvär styr mycket av den fortsatta behandlingen.',
-                ehra1_desc: 'Inga symtom',
-                ehra2_desc: 'Lindriga symtom – normal daglig aktivitet påverkas inte',
-                ehra3_desc: 'Svåra symtom – normal daglig aktivitet påverkas',
-                ehra4_desc: 'Invalidiserande symtom – normal daglig aktivitet kan inte utföras',
-                c_title: 'Behandla riskfaktorer och samsjuklighet först',
-                c_htn_title: 'Hypertoni',
-                c_htn_sub: 'Blodtrycksbehandling',
-                c_hf_title: 'Hjärtsvikt',
-                c_hf_sub: 'Optimerad sviktbehandling',
-                c_obes_title: 'Övervikt / obesitas',
-                c_obes_sub: 'Viktnedgång',
-                c_alc_title: 'Alkohol',
-                c_alc_sub: 'Minskad konsumtion',
-                c_other_lbl: 'Övriga viktiga faktorer att åtgärda:',
-                c_dm_title: 'Diabetes',
-                c_osa_title: 'Sömnapné',
-                c_inact_title: 'Fysisk inaktivitet',
-                c_ben1_title: '<span class="text-warmGold">&mdash;</span> Bättre prognos',
-                c_ben1_sub: 'Minskad sjuklighet och död.',
-                c_ben2_title: '<span class="text-warmGold">&mdash;</span> Mindre flimmer',
-                c_ben2_sub: 'Lägre flimmerbörda och färre recidiv.',
-                a_title: 'Skatta strokerisken med CHA₂DS₂-VA',
-                a_total_lbl: 'Totalpoäng',
-                a_col_factor: 'Riskfaktor',
-                a_col_points: 'Poäng',
-                chads_hf_lbl: 'Hjärtsvikt',
-                chads_htn_lbl: 'Hypertoni',
-                chads_age75_lbl: 'Ålder ≥ 75 år',
-                chads_dm_lbl: 'Diabetes',
-                chads_stroke_lbl: 'Stroke / TIA / tromboembolism',
-                chads_vasc_lbl: 'Vaskulär sjukdom',
-                chads_age65_lbl: 'Ålder 65–74 år',
-                a_new_kicker: 'Nytt i ESC 2024',
-                a_new_title: '<span class="text-warmGold font-bold">CHA₂DS₂-VA</span> ersätter CHA₂DS₂-VASc.',
-                a_new_sub: 'Kön ingår inte längre i skattningen.',
-                a_select_lbl: 'Planerad/pågående antikoagulation:',
-                ak_opt_none: 'Ej indicerat (0 p)',
-                ak_opt_doac: 'DOAK (förstahandsval)',
-                ak_opt_warfarin: 'Warfarin (mekanisk klaff / signifikant mitralstenos)',
-                ak_opt_abstain: 'Avstår antikoagulation (individuell nytta/risk-bedömning)',
-                a_bleed_lbl: 'Blödningsrisk värderad och åtgärdad',
-                a_footer_note: '<span><strong>DOAK är förstahandsval.</strong> Warfarin vid mekanisk klaff eller signifikant mitralstenos.</span><span class="text-gray-500">Risken för tromboembolism är likvärdig vid paroxysmalt, persisterande &amp; permanent FF (samt asymtomatiskt/symtomatiskt).</span>',
-                r_title: 'Frekvenskontroll eller rytmkontroll?',
-                r_favors: 'Talar för',
-                r_rate_title: 'Frekvenskontroll',
-                r_rate_f1: 'Hög ålder eller skörhet',
-                r_rate_f2: 'Lång flimmerduration',
-                r_rate_f3: 'Permanent förmaksflimmer',
-                r_rate_f4: 'Inga eller lindriga symtom',
-                r_rhythm_title: 'Rytm- och frekvenskontroll',
-                r_rhythm_f1: 'Nydiagnostiserat förmaksflimmer',
-                r_rhythm_f2: 'Lägre ålder',
-                r_rhythm_f3: 'Symtomatiskt förmaksflimmer',
-                r_rhythm_f4: 'Hjärtsvikt',
-                r_hint_default: 'Valet beror på symtombördan och möjligheten att lyckas med rytmkontroll – en individuell bedömning.',
-                r_hint_rhythm: '<span class="text-vissBlueDark font-bold">Faktorer överväger för Rytm- och frekvenskontroll</span> (syftar till att återställa och bibehålla sinusrytm).',
-                r_hint_rate: '<span class="text-amber-900 font-bold">Faktorer överväger för Frekvenskontroll</span> (endast frekvensreglering).',
-                r_hint_tie: '<span class="font-bold">Jämvikt mellan faktorer</span> – gör en individuell bedömning utifrån symtombörda.',
-                r_choose_rate: 'Välj Frekvenskontroll',
-                r_choose_rhythm: 'Välj Rytmkontroll',
-                tab_rate: 'Verktyg: Frekvenskontroll',
-                tab_rhythm: 'Verktyg: Rytmkontroll & Antiarytmika',
-                tool_first: 'Förstahandsval',
-                tool_bb_title: 'Betablockerare',
-                tool_bb_sub: 'bisoprolol, metoprolol',
-                tool_bb_desc: 'Förstahandsval hos de flesta. Försiktighet vid akut dekompensation och svår astma/obstruktivitet.',
-                tool_alt: 'Alternativ',
-                tool_ccb_title: 'Kalciumantagonist',
-                tool_ccb_sub: 'verapamil',
-                tool_ccb_desc: 'Alternativ till betablockerare vid <strong>EF ≥ 40 %</strong>. <span class="text-red-700 font-medium">Kontraindicerat vid EF &lt; 40 %.</span>',
-                tool_add: 'Tillägg',
-                tool_dig_title: 'Digoxin',
-                tool_dig_sub: 'kombineras med BB eller Ca-antagonist',
-                tool_dig_desc: 'Beakta risk för bradykardi. Kontrollera <strong>S-digoxin</strong> frikostigt, särskilt hos äldre och vid nedsatt njurfunktion.',
-                tool_goal_kicker: 'Behandlingsmål',
-                tool_goal_desc: 'Vilofrekvens &lt; 110/min – eller &lt; 80/min vid symtom eller vänsterkammarpåverkan.',
-                tool_his_note: 'His-ablation är ett ovanligt alternativ. Rådgör med kardiolog eller internmedicinare vid osäkerhet.',
-                rhy_ecv_title: '— Elkonvertering',
-                rhy_ecv_desc: 'Inom 24 timmar utan antikoagulation – annars minst 3 veckors adekvat förbehandling.',
-                rhy_pcv_title: '— Farmakologisk konvertering',
-                rhy_pcv_desc: 'Alternativ till elkonvertering.',
-                rhy_aad_title: '— Antiarytmika',
-                rhy_aad_desc: 'Dronedaron, amiodaron, sotalol, flekainid. <strong>Initieras och följs av kardiolog!</strong> Beakta nya kontraindikationer (hjärtsvikt, ischemisk hjärtsjukdom, njursvikt, QT-förlängning). Sätt ut vid permanent flimmer (efter kontakt med kardiolog).',
-                rhy_pvi_title: '— Lungvensisolering',
-                rhy_pvi_desc: 'Kateterablation (remiss till kardiologisk öppenvårdsmottagning för ställningstagande).',
-                rhy_24h_kicker: '24-timmarsregeln • ESC 2024',
-                rhy_24h_desc: 'Ersätter den tidigare 48-timmarsregeln för elkonvertering utan förbehandling.',
-                rhy_exc_kicker: 'Undantag • VISS',
-                rhy_exc_desc: 'Vid CHA₂DS₂-VA 0–1 poäng kan elkonvertering ske upp till 48 timmar.',
-                rhy_obs_kicker: 'Observera',
-                rhy_obs_desc: 'Antiarytmiska läkemedel kan ge allvarliga biverkningar och ska följas hos kardiolog.',
-                r_med_lbl: 'Vald läkemedelsbehandling / åtgärd för frekvens-/rytmkontroll:',
-                r_med_placeholder: 'T.ex. Bisoprolol 5 mg x 1 (mål vilofrekvens < 110/min), remiss kardiolog...',
-                e_title: 'Tänk igenom uppföljningen och individualisera',
-                e_desc: 'Sjukdomsförloppet varierar mycket – både mellan individer och över tid hos samma individ. Utvärdera och följ upp om och om igen.',
-                e_opt1_time: '3–6 mån',
-                e_opt1_kicker: 'Sköra patienter',
-                e_opt1_desc: 'Samsjuklighet och hög komplikationsrisk (samt vid DOAK-behandling / njurfunktionskontroll).',
-                e_opt2_time: 'upp till 1½ år',
-                e_opt2_kicker: 'Yngre, välreglerade patienter',
-                e_opt2_desc: 'Få riskfaktorer och utan DOAK.',
-                takehome_kicker: 'Sammanfattning',
-                takehome_title: 'Att ta med hem',
-                takehome_1: 'Tänk CARE vid varje möte med en patient med förmaksflimmer.',
-                takehome_2: 'Skapa uppfattning om FF-typ, flimmerbörda och symtomgrad.',
-                takehome_3: 'Individualiserad bedömning avseende frekvens- eller rytmkontroll – kan ändras över tid.',
-                note_panel_title: 'Journalunderlag',
-                note_panel_sub: 'Uppdateras automatiskt i realtid',
-                note_output_lbl: 'Färdig text för TakeCare / Cosmic:',
-                btn_copy: 'Kopiera journalanteckning',
-                copy_success: '✓ Kopierad till urklipp! Redo att klistra in i journalen.',
-                footer_text: 'Kliniskt beslutsstöd baserat på ESC Guidelines 2024, VISS Region Stockholm samt föreläsning av med. dr Joakim Olbers (Allmänläkardagarna nov 2026). Ersätter ej individuell läkarbedömning.',
-                // Dynamiska värden & journaltext
-                unit_pts: 'p',
-                rec_high_kicker: 'Rekommendation ({score} p ≥ 2 p)',
-                rec_high_title: 'Antikoagulation rekommenderas',
-                rec_high_desc: 'DOAK är förstahandsval. Warfarin vid mekanisk klaff eller signifikant mitralstenos.',
-                rec_gray_kicker: 'Gråzon (1 p)',
-                rec_gray_title: 'Gråzon – överväg antikoagulation',
-                rec_gray_desc: 'Särskilt om den enda poängen betingas av ålder 65–74 år. Värdera blödningsrisk och patientens preferens.',
-                rec_low_kicker: 'Rekommendation (0 p)',
-                rec_low_title: 'Ej antikoagulation',
-                rec_low_desc: 'Ingen indikation för strokeprofylax vid 0 poäng.',
-                badge_acute: 'AKUT REMISS',
-                badge_outpatient: 'Poliklinisk',
-                badge_new: 'Nydiagnostiserat (Lab+UCG)',
-                rec_short_high: 'Antikoagulation rekommenderas ({score} p)',
-                rec_short_gray: 'Gråzon – överväg AK (1 p)',
-                rec_short_low: 'Ej antikoagulation (0 p)',
-                not_specified: 'Ej angiven',
-                not_established: 'Ej fastställd',
-                map_type: {
-                    first_episode: 'Första diagnostiserade episoden av förmaksflimmer',
-                    paroxysmal: 'Paroxysmalt (vanligen ≤ 48 timmar)',
-                    persistent: 'Persisterande (> 7 dagar eller behov av konvertering)',
-                    longstanding: 'Långvarigt persisterande (> 1 år)',
-                    permanent: 'Permanent (accepterat)'
-                },
-                map_ehra: {
-                    ehra1: 'EHRA I – Inga symtom',
-                    ehra2: 'EHRA II – Lindriga symtom (normal daglig aktivitet påverkas inte)',
-                    ehra3: 'EHRA III – Svåra symtom (normal daglig aktivitet påverkas)',
-                    ehra4: 'EHRA IV – Invalidiserande symtom (normal daglig aktivitet kan inte utföras)'
-                },
-                map_comorb: {
-                    c_htn: 'Hypertoni (blodtrycksbehandling)',
-                    c_hf: 'Hjärtsvikt (optimerad sviktbehandling)',
-                    c_obes: 'Övervikt/obesitas (viktnedgång)',
-                    c_alc: 'Alkohol (minskad konsumtion)',
-                    c_dm: 'Diabetes (god glukoskontroll)',
-                    c_osa: 'Sömnapné (utredning/CPAP)',
-                    c_inact: 'Fysisk inaktivitet (fysisk aktivitet/FaR)'
-                },
-                map_chads: {
-                    chads_hf: 'Hjärtsvikt (1p)',
-                    chads_htn: 'Hypertoni (1p)',
-                    chads_age75: 'Ålder ≥ 75 år (2p)',
-                    chads_dm: 'Diabetes (1p)',
-                    chads_stroke: 'Stroke/TIA/tromboembolism (2p)',
-                    chads_vasc: 'Vaskulär sjukdom (1p)',
-                    chads_age65: 'Ålder 65–74 år (1p)'
-                },
-                map_ak: {
-                    none: 'Ej indicerat (0 p)',
-                    doac: 'DOAK (förstahandsval)',
-                    warfarin: 'Warfarin (mekanisk klaff / signifikant mitralstenos)',
-                    abstain: 'Avstår antikoagulation (efter individuell nytta/risk-bedömning)'
-                },
-                map_strat: {
-                    rate: 'Frekvenskontroll',
-                    rhythm: 'Rytm- och frekvenskontroll'
-                },
-                map_followup: {
-                    '3_6m': '3–6 månader (skör patient / samsjuklighet / hög komplikationsrisk)',
-                    '18m': 'Upp till 1½ år (yngre, välreglerad patient utan DOAK)'
-                },
-                note_header: 'BEDÖMNING & HANDLÄGGNING ENLIGT CARE-AF',
-                note_acute: 'HANDLÄGGNING: Akut bedömning – remiss till akutmottagning p.g.a. hemodynamisk påverkan/uttalade symtom/hög frekvens eller behov av subakut konvertering.',
-                note_outpatient: 'HANDLÄGGNING: Poliklinisk handläggning.',
-                note_new_addon: ' Nydiagnostiserat FF: Lab och ekokardiografi beställt, ställningstagande till kardiologremiss.',
-                note_type: 'FLIMMERTYP',
-                note_burden: 'FLIMMERBÖRDA',
-                note_ehra: 'SYMTOMGRAD',
-                note_c_head: 'C – SAMSJUKLIGHET & RISKFAKTORER:',
-                note_c_selected: 'Åtgärdas/optimeras',
-                note_c_default: 'Genomgång av blodtryck, hjärtsvikt, vikt, alkohol och levnadsvanor.',
-                note_a_head: 'A – STROKEPROFYLAX (CHA₂DS₂-VA: {score} poäng):',
-                note_a_factors: 'Riskfaktorer',
-                note_a_none: 'Inga (0 p)',
-                note_a_decision: 'Bedömning',
-                note_a_plan: 'Beslut',
-                note_a_bleed: 'Blödningsrisk värderad och beaktad.',
-                note_r_head: 'R – SYMTOMLINDRING (FREKVENS / RYTM):',
-                note_r_strat: 'Vald strategi',
-                note_r_med: 'Behandling/åtgärd',
-                note_e_head: 'E – UPPFÖLJNING:',
-                note_e_plan: 'Planerat intervall'
-            },
+      <div class="section-group">
+        <span class="group-label" data-i18n="s1_burden">Flimmerbörda (hur ofta & hur länge?)</span>
+        <div class="pill-row" id="pills-burden"></div>
+        <input type="text" class="text-input" id="burden-text" oninput="state.burdenNote = this.value; updateAll()" data-i18n-ph="burden_ph" placeholder="Valfri kommentar om episodlängd/frekvens..." />
+      </div>
 
-            en: {
-                dir: 'ltr',
-                page_title: 'CARE-AF – Clinical Decision Support for Atrial Fibrillation',
-                header_kicker: 'Clinical Decision Support • ESC 2024 / VISS Stockholm',
-                header_title: 'Think <span class="text-warmGold font-bold">CARE</span> in Atrial Fibrillation',
-                header_subtitle: 'From initial assessment to follow-up • Based on lecture by Joakim Olbers, MD, PhD',
-                btn_reset: 'Reset form',
-                btn_print: 'Print',
-                nav_step1: '1. Initial Assessment',
-                nav_step_c: '<span class="text-warmGold font-bold">C</span> – Comorbidity',
-                nav_step_a: '<span class="text-warmGold font-bold">A</span> – CHA₂DS₂-VA',
-                nav_step_r: '<span class="text-warmGold font-bold">R</span> – Rate / Rhythm',
-                nav_step_e: '<span class="text-warmGold font-bold">E</span> – Evaluation',
-                bg_prev: 'of adults in Sweden have AF<br><span class="text-xs text-gray-400">Lifetime risk: 1 in 3 individuals</span>',
-                bg_mort: 'Approximately doubled mortality<br><span class="text-xs text-gray-400">Even after adjusting for risk factors</span>',
-                bg_care: '<strong>CARE-AF (ESC 2024):</strong> Comorbidity • Avoid stroke • Reduce symptoms • Evaluation.',
-                s1_kicker: 'Before CARE • Step 1',
-                s1_title: 'Initial assessment: Acute or outpatient management?',
-                s1_acute_q: 'Hemodynamic instability, severe symptoms, or very high heart rate?',
-                s1_acute_sub: 'Or is there an indication for subacute cardioversion?',
-                s1_acute_alert_title: 'REFER TO EMERGENCY DEPARTMENT',
-                s1_acute_alert_desc: 'The patient exhibits acute signs or requires subacute cardioversion and must be managed urgently.',
-                s1_outpatient_lbl: 'If NO → Outpatient management:',
-                s1_new_q: 'Newly diagnosed atrial fibrillation?',
-                s1_new_sub: 'First diagnosed episode of atrial fibrillation.',
-                s1_new_alert_title: 'Action for newly diagnosed AF:',
-                s1_new_alert_desc: '• <strong>Lab workup</strong> (CBC, electrolytes/creatinine, liver panel, TSH, glucose/HbA1c, optional NT-proBNP)<br>• <strong>Echocardiography (TTE)</strong><br>• <strong>Consider cardiology referral</strong> (especially in younger patients, symptomatic AF, or heart failure)',
-                s1_type_title: 'Type of atrial fibrillation',
-                type_first: 'First diagnosed episode',
-                type_first_sub: 'Newly diagnosed AF regardless of duration or symptoms',
-                type_parox: 'Paroxysmal',
-                type_parox_sub: 'Self-terminating, usually ≤ 48 hours (up to 7 days)',
-                type_pers: 'Persistent',
-                type_pers_sub: '> 7 days or requiring cardioversion',
-                type_long: 'Long-standing persistent',
-                type_long_sub: 'Continuous AF > 1 year when rhythm control is pursued',
-                type_perm: 'Permanent',
-                type_perm_sub: 'Accepted AF, no further attempts at rhythm control',
-                burden_kicker: 'AF Burden',
-                burden_title: 'How frequent are the episodes – and how long do they last?',
-                burden_sub: 'Assessed primarily through patient history – a rough estimate is sufficient.',
-                burden_btn1: 'Occasional/year',
-                burden_btn2: 'Monthly episodes',
-                burden_btn3: 'Weekly episodes',
-                burden_btn4: 'Continuous',
-                burden_preset_1: 'Occasional short episodes/year',
-                burden_preset_2: 'Monthly episodes (lasting hours)',
-                burden_preset_3: 'Weekly / frequent episodes',
-                burden_preset_4: 'Continuous / chronic AF',
-                burden_placeholder: 'E.g., 2–3 episodes per month, lasting approx. 4–6 hours...',
-                ehra_title: 'Symptom severity according to EHRA class',
-                ehra_sub: 'Patient symptoms and burden heavily guide subsequent management.',
-                ehra1_desc: 'No symptoms',
-                ehra2_desc: 'Mild symptoms – normal daily activity not affected',
-                ehra3_desc: 'Severe symptoms – normal daily activity affected',
-                ehra4_desc: 'Disabling symptoms – normal daily activity discontinued',
-                c_title: 'Treat risk factors and comorbidities first',
-                c_htn_title: 'Hypertension',
-                c_htn_sub: 'Blood pressure control',
-                c_hf_title: 'Heart failure',
-                c_hf_sub: 'Optimized HF therapy',
-                c_obes_title: 'Overweight / obesity',
-                c_obes_sub: 'Weight reduction',
-                c_alc_title: 'Alcohol',
-                c_alc_sub: 'Reduced intake',
-                c_other_lbl: 'Other important factors to address:',
-                c_dm_title: 'Diabetes',
-                c_osa_title: 'Sleep apnea',
-                c_inact_title: 'Physical inactivity',
-                c_ben1_title: '<span class="text-warmGold">&mdash;</span> Better prognosis',
-                c_ben1_sub: 'Reduced morbidity and mortality.',
-                c_ben2_title: '<span class="text-warmGold">&mdash;</span> Less AF',
-                c_ben2_sub: 'Lower AF burden and fewer recurrences.',
-                a_title: 'Assess stroke risk with CHA₂DS₂-VA',
-                a_total_lbl: 'Total score',
-                a_col_factor: 'Risk factor',
-                a_col_points: 'Points',
-                chads_hf_lbl: 'Heart failure',
-                chads_htn_lbl: 'Hypertension',
-                chads_age75_lbl: 'Age ≥ 75 years',
-                chads_dm_lbl: 'Diabetes',
-                chads_stroke_lbl: 'Stroke / TIA / thromboembolism',
-                chads_vasc_lbl: 'Vascular disease',
-                chads_age65_lbl: 'Age 65–74 years',
-                a_new_kicker: 'New in ESC 2024',
-                a_new_title: '<span class="text-warmGold font-bold">CHA₂DS₂-VA</span> replaces CHA₂DS₂-VASc.',
-                a_new_sub: 'Sex is no longer included in the score.',
-                a_select_lbl: 'Planned / ongoing anticoagulation:',
-                ak_opt_none: 'Not indicated (0 pts)',
-                ak_opt_doac: 'DOAC (first-line)',
-                ak_opt_warfarin: 'Warfarin (mechanical valve / significant mitral stenosis)',
-                ak_opt_abstain: 'Withhold anticoagulation (individual risk/benefit assessment)',
-                a_bleed_lbl: 'Bleeding risk assessed and addressed',
-                a_footer_note: '<span><strong>DOAC is first-line.</strong> Warfarin for mechanical valve or significant mitral stenosis.</span><span class="text-gray-500">Thromboembolic risk is essentially equal across paroxysmal, persistent &amp; permanent AF (and asymptomatic/symptomatic).</span>',
-                r_title: 'Rate control or rhythm control?',
-                r_favors: 'Favors',
-                r_rate_title: 'Rate control',
-                r_rate_f1: 'Older age or frailty',
-                r_rate_f2: 'Long AF duration',
-                r_rate_f3: 'Permanent atrial fibrillation',
-                r_rate_f4: 'No or mild symptoms',
-                r_rhythm_title: 'Rhythm and rate control',
-                r_rhythm_f1: 'Newly diagnosed atrial fibrillation',
-                r_rhythm_f2: 'Younger age',
-                r_rhythm_f3: 'Symptomatic atrial fibrillation',
-                r_rhythm_f4: 'Heart failure',
-                r_hint_default: 'Choice depends on symptom burden and likelihood of maintaining sinus rhythm – an individualized decision.',
-                r_hint_rhythm: '<span class="text-vissBlueDark font-bold">Factors favor Rhythm and rate control</span> (aims to restore and maintain sinus rhythm).',
-                r_hint_rate: '<span class="text-amber-900 font-bold">Factors favor Rate control</span> (heart rate regulation only).',
-                r_hint_tie: '<span class="font-bold">Balanced factors</span> – make an individualized decision based on symptom burden.',
-                r_choose_rate: 'Select Rate Control',
-                r_choose_rhythm: 'Select Rhythm Control',
-                tab_rate: 'Tools: Rate Control',
-                tab_rhythm: 'Tools: Rhythm Control & Antiarrhythmics',
-                tool_first: 'First-line',
-                tool_bb_title: 'Beta-blockers',
-                tool_bb_sub: 'bisoprolol, metoprolol',
-                tool_bb_desc: 'First-line in most patients. Caution in acute decompensation and severe asthma/bronchospasm.',
-                tool_alt: 'Alternative',
-                tool_ccb_title: 'Calcium channel blocker',
-                tool_ccb_sub: 'verapamil',
-                tool_ccb_desc: 'Alternative to beta-blockers if <strong>LVEF ≥ 40%</strong>. <span class="text-red-700 font-medium">Contraindicated if LVEF &lt; 40%.</span>',
-                tool_add: 'Add-on',
-                tool_dig_title: 'Digoxin',
-                tool_dig_sub: 'combined with beta-blocker or CCB',
-                tool_dig_desc: 'Monitor for bradycardia. Check <strong>serum digoxin</strong> liberally, especially in elderly or renal impairment.',
-                tool_goal_kicker: 'Treatment target',
-                tool_goal_desc: 'Resting heart rate &lt; 110 bpm – or &lt; 80 bpm if symptomatic or LV dysfunction.',
-                tool_his_note: 'AV node (His) ablation is a rare alternative. Consult cardiology or internal medicine if uncertain.',
-                rhy_ecv_title: '— Electrical cardioversion',
-                rhy_ecv_desc: 'Within 24 hours without prior anticoagulation – otherwise at least 3 weeks of adequate anticoagulation.',
-                rhy_pcv_title: '— Pharmacological cardioversion',
-                rhy_pcv_desc: 'Alternative to electrical cardioversion.',
-                rhy_aad_title: '— Antiarrhythmic drugs (AADs)',
-                rhy_aad_desc: 'Dronedarone, amiodarone, sotalol, flecainide. <strong>Initiated and monitored by a cardiologist!</strong> Watch for new contraindications (HF, ischemic heart disease, renal failure, QT prolongation). Discontinue in permanent AF (after cardiology consultation).',
-                rhy_pvi_title: '— Pulmonary vein isolation',
-                rhy_pvi_desc: 'Catheter ablation (refer to outpatient cardiology clinic for evaluation).',
-                rhy_24h_kicker: '24-hour rule • ESC 2024',
-                rhy_24h_desc: 'Replaces the previous 48-hour rule for cardioversion without pre-treatment.',
-                rhy_exc_kicker: 'Exception • VISS',
-                rhy_exc_desc: 'With CHA₂DS₂-VA 0–1 points, cardioversion may be performed up to 48 hours.',
-                rhy_obs_kicker: 'Note',
-                rhy_obs_desc: 'Antiarrhythmic drugs carry serious adverse effects and require cardiology follow-up.',
-                r_med_lbl: 'Selected medication / intervention for rate or rhythm control:',
-                r_med_placeholder: 'E.g., Bisoprolol 5 mg OD (target resting HR < 110 bpm), cardiology referral...',
-                e_title: 'Plan follow-up and individualize reassessment',
-                e_desc: 'Disease progression varies significantly – both between individuals and over time in the same patient. Reassess dynamically.',
-                e_opt1_time: '3–6 mos',
-                e_opt1_kicker: 'Frail patients',
-                e_opt1_desc: 'Comorbidities and high complication risk (also for DOAC / renal function monitoring).',
-                e_opt2_time: 'up to 1½ yrs',
-                e_opt2_kicker: 'Younger, well-controlled patients',
-                e_opt2_desc: 'Few risk factors and not on DOAC therapy.',
-                takehome_kicker: 'Summary',
-                takehome_title: 'Take-home messages',
-                takehome_1: 'Think CARE at every encounter with a patient with atrial fibrillation.',
-                takehome_2: 'Establish AF type, AF burden, and symptom severity.',
-                takehome_3: 'Individualize rate vs. rhythm control – strategy may change over time.',
-                note_panel_title: 'Clinical Note',
-                note_panel_sub: 'Updates automatically in real time',
-                note_output_lbl: 'Ready-to-paste EHR note:',
-                btn_copy: 'Copy clinical note',
-                copy_success: '✓ Copied to clipboard! Ready to paste into EHR.',
-                footer_text: 'Clinical decision support based on ESC Guidelines 2024, VISS Stockholm, and lecture by Joakim Olbers, MD, PhD. Does not replace clinical judgment.',
-                unit_pts: 'pts',
-                rec_high_kicker: 'Recommendation ({score} pts ≥ 2 pts)',
-                rec_high_title: 'Anticoagulation recommended',
-                rec_high_desc: 'DOAC is first-line. Warfarin for mechanical valve or significant mitral stenosis.',
-                rec_gray_kicker: 'Gray zone (1 pt)',
-                rec_gray_title: 'Gray zone – consider anticoagulation',
-                rec_gray_desc: 'Especially if the single point is due to age 65–74 years. Assess bleeding risk and patient preference.',
-                rec_low_kicker: 'Recommendation (0 pts)',
-                rec_low_title: 'No anticoagulation',
-                rec_low_desc: 'No indication for stroke prophylaxis at 0 points.',
-                badge_acute: 'ED REFERRAL',
-                badge_outpatient: 'Outpatient',
-                badge_new: 'Newly diagnosed (Labs+TTE)',
-                rec_short_high: 'Anticoagulation recommended ({score} pts)',
-                rec_short_gray: 'Gray zone – consider OAC (1 pt)',
-                rec_short_low: 'No anticoagulation (0 pts)',
-                not_specified: 'Not specified',
-                not_established: 'Not established',
-                map_type: {
-                    first_episode: 'First diagnosed episode of atrial fibrillation',
-                    paroxysmal: 'Paroxysmal (usually ≤ 48 hours)',
-                    persistent: 'Persistent (> 7 days or requiring cardioversion)',
-                    longstanding: 'Long-standing persistent (> 1 year)',
-                    permanent: 'Permanent (accepted)'
-                },
-                map_ehra: {
-                    ehra1: 'EHRA I – No symptoms',
-                    ehra2: 'EHRA II – Mild symptoms (normal daily activity not affected)',
-                    ehra3: 'EHRA III – Severe symptoms (normal daily activity affected)',
-                    ehra4: 'EHRA IV – Disabling symptoms (normal daily activity discontinued)'
-                },
-                map_comorb: {
-                    c_htn: 'Hypertension (blood pressure control)',
-                    c_hf: 'Heart failure (optimized HF therapy)',
-                    c_obes: 'Overweight/obesity (weight reduction)',
-                    c_alc: 'Alcohol (reduced consumption)',
-                    c_dm: 'Diabetes (glycemic control)',
-                    c_osa: 'Sleep apnea (evaluation/CPAP)',
-                    c_inact: 'Physical inactivity (exercise prescription)'
-                },
-                map_chads: {
-                    chads_hf: 'Heart failure (1 pt)',
-                    chads_htn: 'Hypertension (1 pt)',
-                    chads_age75: 'Age ≥ 75 years (2 pts)',
-                    chads_dm: 'Diabetes (1 pt)',
-                    chads_stroke: 'Stroke/TIA/thromboembolism (2 pts)',
-                    chads_vasc: 'Vascular disease (1 pt)',
-                    chads_age65: 'Age 65–74 years (1 pt)'
-                },
-                map_ak: {
-                    none: 'Not indicated (0 pts)',
-                    doac: 'DOAC (first-line)',
-                    warfarin: 'Warfarin (mechanical valve / significant mitral stenosis)',
-                    abstain: 'Withhold anticoagulation (individualized risk/benefit assessment)'
-                },
-                map_strat: {
-                    rate: 'Rate control',
-                    rhythm: 'Rhythm and rate control'
-                },
-                map_followup: {
-                    '3_6m': '3–6 months (frail patient / comorbidities / high complication risk)',
-                    '18m': 'Up to 1½ years (younger, well-controlled patient without DOAC)'
-                },
-                note_header: 'ASSESSMENT & MANAGEMENT ACCORDING TO CARE-AF',
-                note_acute: 'DISPOSITION: Acute management – referral to Emergency Department due to hemodynamic instability/severe symptoms/high rate or need for subacute cardioversion.',
-                note_outpatient: 'DISPOSITION: Outpatient management.',
-                note_new_addon: ' Newly diagnosed AF: Laboratory panel and echocardiography ordered; consider cardiology referral.',
-                note_type: 'AF TYPE',
-                note_burden: 'AF BURDEN',
-                note_ehra: 'SYMPTOM SEVERITY',
-                note_c_head: 'C – COMORBIDITY & RISK FACTORS:',
-                note_c_selected: 'To address/optimize',
-                note_c_default: 'Review of blood pressure, heart failure, weight, alcohol, and lifestyle factors.',
-                note_a_head: 'A – STROKE PROPHYLAXIS (CHA₂DS₂-VA: {score} points):',
-                note_a_factors: 'Risk factors',
-                note_a_none: 'None (0 pts)',
-                note_a_decision: 'Assessment',
-                note_a_plan: 'Decision',
-                note_a_bleed: 'Bleeding risk assessed and addressed.',
-                note_r_head: 'R – SYMPTOM CONTROL (RATE / RHYTHM):',
-                note_r_strat: 'Selected strategy',
-                note_r_med: 'Treatment/intervention',
-                note_e_head: 'E – FOLLOW-UP:',
-                note_e_plan: 'Planned interval'
-            },
+      <div class="nav-footer">
+        <button class="btn-secondary" disabled data-i18n="prev">Föregående</button>
+        <button class="btn-primary" onclick="goStep(1)"><span data-i18n="next_c">Nästa: C – Samsjuklighet</span> →</button>
+      </div>
+    </div>
 
-            fa: {
-                dir: 'rtl',
-                page_title: 'CARE-AF – راهنمای تصمیم‌گیری بالینی فیبریلاسیون دهلیزی',
-                header_kicker: 'راهنمای تصمیم‌گیری بالینی • ESC 2024 / VISS استکهلم',
-                header_title: 'در برخورد با فیبریلاسیون دهلیزی به <span class="text-warmGold font-bold">CARE</span> فکر کنید',
-                header_subtitle: 'از ارزیابی اولیه تا پیگیری • بر اساس سخنرانی دکتر یواکیم اولبرس (متخصص قلب)',
-                btn_reset: 'بازنشانی فرم',
-                btn_print: 'چاپ',
-                nav_step1: '۱. ارزیابی اولیه',
-                nav_step_c: '<span class="text-warmGold font-bold">C</span> – بیماری‌های همراه',
-                nav_step_a: '<span class="text-warmGold font-bold">A</span> – امتیاز CHA₂DS₂-VA',
-                nav_step_r: '<span class="text-warmGold font-bold">R</span> – کنترل ضربان / ریتم',
-                nav_step_e: '<span class="text-warmGold font-bold">E</span> – پیگیری و ارزیابی',
-                bg_prev: 'از بزرگسالان مبتلا به AF هستند<br><span class="text-xs text-gray-400">خطر ابتلا در طول عمر: ۱ از هر ۳ نفر</span>',
-                bg_mort: 'تقریباً دو برابر شدن مرگ‌ومیر<br><span class="text-xs text-gray-400">حتی پس از تعدیل عوامل خطر</span>',
-                bg_care: '<strong>CARE-AF (ESC 2024):</strong> بیماری‌های همراه • پیشگیری از سکته • کاهش علائم • پیگیری مداوم.',
-                s1_kicker: 'پیش از CARE • مرحله ۱',
-                s1_title: 'ارزیابی اولیه: ارجاع اورژانسی یا مدیریت سرپایی؟',
-                s1_acute_q: 'ناپایداری همودینامیک، علائم شدید یا ضربان قلب بسیار بالا وجود دارد؟',
-                s1_acute_sub: 'یا اندیکاسیون برای کاردیوورژن تحت‌حاد وجود دارد؟',
-                s1_acute_alert_title: 'ارجاع فوری به اورژانس',
-                s1_acute_alert_desc: 'بیمار دارای علائم حاد یا نیازمند کاردیوورژن تحت‌حاد است و باید به صورت اورژانسی مدیریت شود.',
-                s1_outpatient_lbl: 'در صورت پاسخ «خیر» ← مدیریت سرپایی:',
-                s1_new_q: 'فیبریلاسیون دهلیزی تازه‌تشخیص (New-onset AF)؟',
-                s1_new_sub: 'اولین اپیزود تشخیص داده‌شده فیبریلاسیون دهلیزی.',
-                s1_new_alert_title: 'اقدامات لازم در AF تازه‌تشخیص:',
-                s1_new_alert_desc: '• <strong>آزمایش‌ها</strong> (شمارش کامل خون، الکترولیت‌ها/کراتینین، تست‌های کبدی، TSH، قند خون/HbA1c و در صورت لزوم NT-proBNP)<br>• <strong>اکوکاردیوگرافی قلب (TTE)</strong><br>• <strong>بررسی ارجاع به متخصص قلب</strong> (به‌ویژه در سنین پایین‌تر، علائم بارز یا نارسایی قلبی)',
-                s1_type_title: 'نوع فیبریلاسیون دهلیزی',
-                type_first: 'اولین اپیزود تشخیص داده‌شده',
-                type_first_sub: 'AF تازه‌تشخیص صرف‌نظر از مدت زمان یا شدت علائم',
-                type_parox: 'حمله‌ای (Paroxysmal)',
-                type_parox_sub: 'خودبه‌خود خاتمه می‌یابد، معمولاً ۴۸ ساعت یا کمتر (تا ۷ روز)',
-                type_pers: 'پایدار (Persistent)',
-                type_pers_sub: 'بیش از ۷ روز یا نیازمند کاردیوورژن',
-                type_long: 'پایدار طولانی‌مدت (Long-standing persistent)',
-                type_long_sub: 'AF مداوم بیش از ۱ سال که کنترل ریتم مد نظر است',
-                type_perm: 'دائمی (Permanent)',
-                type_perm_sub: 'آریتمی پذیرفته‌شده و عدم تلاش برای بازگرداندن ریتم سینوسی',
-                burden_kicker: 'بار آریتمی (AF Burden)',
-                burden_title: 'اپیزودها هر چند وقت یک‌بار رخ می‌دهند و چقدر طول می‌کشند؟',
-                burden_sub: 'عمدتاً از طریق شرح‌حال ارزیابی می‌شود – یک تخمین تقریبی کافی است.',
-                burden_btn1: 'موارد پراکنده در سال',
-                burden_btn2: 'اپیزودهای ماهانه',
-                burden_btn3: 'اپیزودهای هفتگی',
-                burden_btn4: 'مداوم / دائمی',
-                burden_preset_1: 'اپیزودهای کوتاه و پراکنده در سال',
-                burden_preset_2: 'اپیزودهای ماهانه (چند ساعته)',
-                burden_preset_3: 'اپیزودهای هفتگی / مکرر',
-                burden_preset_4: 'مداوم / مزمن',
-                burden_placeholder: 'مثلاً ۲ تا ۳ بار در ماه، هر بار حدود ۴ تا ۶ ساعت...',
-                ehra_title: 'شدت علائم بر اساس طبقه‌بندی EHRA',
-                ehra_sub: 'علائم و ناراحتی بیمار نقش تعیین‌کننده‌ای در انتخاب درمان دارد.',
-                ehra1_desc: 'بدون علامت',
-                ehra2_desc: 'علائم خفیف – فعالیت‌های روزمره مختل نشده است',
-                ehra3_desc: 'علائم شدید – فعالیت‌های روزمره تحت تأثیر قرار گرفته است',
-                ehra4_desc: 'علائم ناتوان‌کننده – انجام فعالیت‌های روزمره ممکن نیست',
-                c_title: 'ابتدا عوامل خطر و بیماری‌های همراه را درمان کنید',
-                c_htn_title: 'پرفشاری خون (هیپرتانسیون)',
-                c_htn_sub: 'کنترل و درمان فشار خون',
-                c_hf_title: 'نارسایی قلبی',
-                c_hf_sub: 'بهینه‌سازی درمان نارسایی قلبی',
-                c_obes_title: 'اضافه‌وزن / چاقی',
-                c_obes_sub: 'کاهش وزن',
-                c_alc_title: 'مصرف الکل',
-                c_alc_sub: 'کاهش مصرف الکل',
-                c_other_lbl: 'سایر عوامل مهم نیازمند مداخله:',
-                c_dm_title: 'دیابت',
-                c_osa_title: 'آپنه خواب',
-                c_inact_title: 'کم‌تحرکی فیزیکی',
-                c_ben1_title: '<span class="text-warmGold">&mdash;</span> پیش‌آگهی بهتر',
-                c_ben1_sub: 'کاهش عوارض و مرگ‌ومیر.',
-                c_ben2_title: '<span class="text-warmGold">&mdash;</span> کاهش آریتمی',
-                c_ben2_sub: 'کاهش بار AF و عود کمتر حملات.',
-                a_title: 'ارزیابی خطر سکته مغزی با CHA₂DS₂-VA',
-                a_total_lbl: 'امتیاز کل',
-                a_col_factor: 'عامل خطر',
-                a_col_points: 'امتیاز',
-                chads_hf_lbl: 'نارسایی قلبی',
-                chads_htn_lbl: 'پرفشاری خون',
-                chads_age75_lbl: 'سن ۷۵ سال و بالاتر',
-                chads_dm_lbl: 'دیابت',
-                chads_stroke_lbl: 'سابقه سکته مغزی / TIA / ترومبوآمبولی',
-                chads_vasc_lbl: 'بیماری عروقی',
-                chads_age65_lbl: 'سن ۶۵ تا ۷۴ سال',
-                a_new_kicker: 'تغییر جدید در ESC 2024',
-                a_new_title: '<span class="text-warmGold font-bold">CHA₂DS₂-VA</span> جایگزین CHA₂DS₂-VASc شده است.',
-                a_new_sub: 'جنسیت دیگر در محاسبه امتیاز لحاظ نمی‌شود.',
-                a_select_lbl: 'درمان ضدانعقاد برنامه‌ریزی‌شده / فعلی:',
-                ak_opt_none: 'بدون اندیکاسیون (۰ امتیاز)',
-                ak_opt_doac: 'DOAC (انتخاب اول: آپیکسابان، ریواروکسابان و...)',
-                ak_opt_warfarin: 'وارفارین (دریچه مکانیکی / تنگی شدید میترال)',
-                ak_opt_abstain: 'عدم تجویز ضدانعقاد (پس از ارزیابی فردی سود و زیان)',
-                a_bleed_lbl: 'خطر خونریزی ارزیابی و اصلاح شد',
-                a_footer_note: '<span><strong>DOAC انتخاب اول است.</strong> وارفارین در دریچه مکانیکی یا تنگی شدید میترال تجویز می‌شود.</span><span class="text-gray-500">خطر ترومبوآمبولی در انواع حمله‌ای، پایدار و دائمی (و بدون علامت/علامت‌دار) یکسان است.</span>',
-                r_title: 'کنترل ضربان (Rate) یا کنترل ریتم (Rhythm)؟',
-                r_favors: 'به نفع',
-                r_rate_title: 'کنترل ضربان (Rate Control)',
-                r_rate_f1: 'سن بالا یا شکنندگی (Frailty)',
-                r_rate_f2: 'مدت طولانی ابتلا به AF',
-                r_rate_f3: 'فیبریلاسیون دهلیزی دائمی',
-                r_rate_f4: 'بدون علامت یا علائم خفیف',
-                r_rhythm_title: 'کنترل ریتم و ضربان (Rhythm & Rate)',
-                r_rhythm_f1: 'فیبریلاسیون دهلیزی تازه‌تشخیص',
-                r_rhythm_f2: 'سن پایین‌تر',
-                r_rhythm_f3: 'فیبریلاسیون دهلیزی علامت‌دار',
-                r_rhythm_f4: 'نارسایی قلبی',
-                r_hint_default: 'انتخاب استراتژی به شدت علائم و شانس حفظ ریتم سینوسی بستگی دارد – تصمیم‌گیری فردی.',
-                r_hint_rhythm: '<span class="text-vissBlueDark font-bold">شواهد به نفع کنترل ریتم و ضربان است</span> (با هدف بازگرداندن و حفظ ریتم سینوسی).',
-                r_hint_rate: '<span class="text-amber-900 font-bold">شواهد به نفع کنترل ضربان است</span> (فقط تنظیم تعداد ضربان قلب).',
-                r_hint_tie: '<span class="font-bold">توازن بین عوامل</span> – بر اساس شدت علائم بیمار تصمیم‌گیری فردی انجام دهید.',
-                r_choose_rate: 'انتخاب کنترل ضربان',
-                r_choose_rhythm: 'انتخاب کنترل ریتم',
-                tab_rate: 'ابزارهای کنترل ضربان',
-                tab_rhythm: 'ابزارهای کنترل ریتم و داروهای ضدآریتمی',
-                tool_first: 'انتخاب اول',
-                tool_bb_title: 'بتابلوکرها',
-                tool_bb_sub: 'بیزوپرولول، متوپرولول',
-                tool_bb_desc: 'انتخاب اول در اغلب بیماران. احتیاط در نارسایی حاد جبران‌نشده و آسم/انسداد شدید ریوی.',
-                tool_alt: 'جایگزین',
-                tool_ccb_title: 'مسدودکننده کانال کلسیم',
-                tool_ccb_sub: 'وراپامیل',
-                tool_ccb_desc: 'جایگزین بتابلوکر در صورت <strong>EF ≥ 40%</strong>. <span class="text-red-700 font-medium">در EF &lt; 40% کنترااندیکه است.</span>',
-                tool_add: 'داروی کمکی',
-                tool_dig_title: 'دیگوکسین',
-                tool_dig_sub: 'همراه با بتابلوکر یا مسدودکننده کلسیم',
-                tool_dig_desc: 'مراقب خطر برادی‌کاردی باشید. سطح <strong>دیگوکسین سرم</strong> را به‌ویژه در سالمندان و نارسایی کلیه کنترل کنید.',
-                tool_goal_kicker: 'هدف درمانی',
-                tool_goal_desc: 'ضربان قلب استراحت زیر ۱۱۰ در دقیقه – یا زیر ۸۰ در دقیقه در صورت وجود علائم یا اختلال بطن چپ.',
-                tool_his_note: 'ابلیشن گره AV (His) یک گزینه نادر است. در صورت تردید با متخصص قلب مشورت کنید.',
-                rhy_ecv_title: '— کاردیوورژن الکتریکی',
-                rhy_ecv_desc: 'ظرف ۲۴ ساعت اول بدون ضدانعقاد قبلی – در غیر این صورت حداقل ۳ هفته درمان ضدانعقاد کافی قبل از آن لازم است.',
-                rhy_pcv_title: '— کاردیوورژن دارویی',
-                rhy_pcv_desc: 'جایگزین کاردیوورژن الکتریکی.',
-                rhy_aad_title: '— داروهای ضدآریتمی',
-                rhy_aad_desc: 'دروندارون، آمیودارون، سوتالول، فلکاینید. <strong>شروع و پیگیری فقط توسط متخصص قلب!</strong> مراقب کنترااندیکاسیون‌های جدید (نارسایی قلبی، ایسکمی، نارسایی کلیه، طولانی شدن QT) باشید. در AF دائمی (پس از مشورت با متخصص قلب) قطع شود.',
-                rhy_pvi_title: '— ایزولاسیون وریدهای ریوی (PVI)',
-                rhy_pvi_desc: 'کاتتر ابلیشن (ارجاع به کلینیک تخصصی قلب جهت بررسی).',
-                rhy_24h_kicker: 'قانون ۲۴ ساعته • ESC 2024',
-                rhy_24h_desc: 'جایگزین قانون قبلی ۴۸ ساعته برای کاردیوورژن بدون درمان ضدانعقاد قبلی شده است.',
-                rhy_exc_kicker: 'استثنا • VISS',
-                rhy_exc_desc: 'در امتیاز CHA₂DS₂-VA برابر ۰ تا ۱، کاردیوورژن تا ۴۸ ساعت نیز قابل انجام است.',
-                rhy_obs_kicker: 'توجه',
-                rhy_obs_desc: 'داروهای ضدآریتمی می‌توانند عوارض جدی ایجاد کنند و باید تحت نظر متخصص قلب پیگیری شوند.',
-                r_med_lbl: 'دارو / اقدام انتخاب‌شده برای کنترل ضربان یا ریتم:',
-                r_med_placeholder: 'مثلاً بیزوپرولول ۵ میلی‌گرم روزانه (هدف ضربان استراحت < ۱۱۰)، ارجاع به متخصص قلب...',
-                e_title: 'برنامه‌ریزی پیگیری و ارزیابی مجدد فردی',
-                e_desc: 'سیر بیماری بسیار متغیر است – هم بین افراد مختلف و هم در طول زمان در یک فرد. ارزیابی و پیگیری را به‌طور منظم تکرار کنید.',
-                e_opt1_time: '۳ تا ۶ ماه',
-                e_opt1_kicker: 'بیماران شکننده (Frail)',
-                e_opt1_desc: 'دارای بیماری‌های همراه و خطر بالای عوارض (همچنین برای پایش DOAC و عملکرد کلیه).',
-                e_opt2_time: 'تا ۱/۵ سال',
-                e_opt2_kicker: 'بیماران جوان‌تر و پایدار',
-                e_opt2_desc: 'عوامل خطر کم و بدون مصرف داروی ضدانعقاد (DOAC).',
-                takehome_kicker: 'جمع‌بندی',
-                takehome_title: 'نکات کلیدی برای به خاطر سپردن',
-                takehome_1: 'در هر ویزیت بیمار مبتلا به فیبریلاسیون دهلیزی به مدل CARE فکر کنید.',
-                takehome_2: 'نوع AF، بار آریتمی و شدت علائم (EHRA) را مشخص کنید.',
-                takehome_3: 'تصمیم‌گیری فردی بین کنترل ضربان یا ریتم انجام دهید – این انتخاب می‌تواند در طول زمان تغییر کند.',
-                note_panel_title: 'یادداشت بالینی پرونده',
-                note_panel_sub: 'به‌روزرسانی خودکار و هم‌زمان',
-                note_output_lbl: 'متن آماده برای ثبت در پرونده پزشکی:',
-                btn_copy: 'کپی یادداشت بالینی',
-                copy_success: '✓ در حافظه کپی شد! آماده جای‌گذاری در پرونده بیمار.',
-                footer_text: 'راهنمای تصمیم‌گیری بالینی بر اساس دستورالعمل ESC 2024، VISS استکهلم و سخنرانی دکتر یواکیم اولبرس. جایگزین قضاوت بالینی پزشک نیست.',
-                unit_pts: 'امتیاز',
-                rec_high_kicker: 'توصیه ({score} امتیاز ≥ ۲)',
-                rec_high_title: 'تجویز ضدانعقاد توصیه می‌شود',
-                rec_high_desc: 'DOAC انتخاب اول است. وارفارین در دریچه مکانیکی یا تنگی شدید میترال تجویز می‌شود.',
-                rec_gray_kicker: 'منطقه خاکستری (۱ امتیاز)',
-                rec_gray_title: 'منطقه خاکستری – ضدانعقاد را مد نظر قرار دهید',
-                rec_gray_desc: 'به‌ویژه اگر تنها امتیاز مربوط به سن ۶۵ تا ۷۴ سال باشد. خطر خونریزی و ترجیح بیمار را ارزیابی کنید.',
-                rec_low_kicker: 'توصیه (۰ امتیاز)',
-                rec_low_title: 'عدم نیاز به ضدانعقاد',
-                rec_low_desc: 'در امتیاز ۰ اندیکاسیونی برای پروفیلاکسی سکته مغزی وجود ندارد.',
-                badge_acute: 'ارجاع اورژانس',
-                badge_outpatient: 'سرپایی',
-                badge_new: 'تازه‌تشخیص (آزمایش+اکو)',
-                rec_short_high: 'ضدانعقاد توصیه می‌شود ({score} امتیاز)',
-                rec_short_gray: 'منطقه خاکستری – بررسی ضدانعقاد (۱ امتیاز)',
-                rec_short_low: 'بدون ضدانعقاد (۰ امتیاز)',
-                not_specified: 'ذکر نشده',
-                not_established: 'تعیین نشده',
-                map_type: {
-                    first_episode: 'اولین اپیزود تشخیص داده‌شده فیبریلاسیون دهلیزی',
-                    paroxysmal: 'حمله‌ای / پاروکسیمال (معمولاً ≤ ۴۸ ساعت)',
-                    persistent: 'پایدار / پرسیستنت (بیش از ۷ روز یا نیازمند کاردیوورژن)',
-                    longstanding: 'پایدار طولانی‌مدت (بیش از ۱ سال)',
-                    permanent: 'دائمی / پرمننت (پذیرفته‌شده)'
-                },
-                map_ehra: {
-                    ehra1: 'EHRA I – بدون علامت',
-                    ehra2: 'EHRA II – علائم خفیف (فعالیت روزمره مختل نشده است)',
-                    ehra3: 'EHRA III – علائم شدید (فعالیت روزمره تحت تأثیر قرار گرفته است)',
-                    ehra4: 'EHRA IV – علائم ناتوان‌کننده (انجام فعالیت روزمره ممکن نیست)'
-                },
-                map_comorb: {
-                    c_htn: 'پرفشاری خون (کنترل فشار خون)',
-                    c_hf: 'نارسایی قلبی (بهینه‌سازی درمان نارسایی)',
-                    c_obes: 'اضافه‌وزن/چاقی (کاهش وزن)',
-                    c_alc: 'الکل (کاهش مصرف)',
-                    c_dm: 'دیابت (کنترل قند خون)',
-                    c_osa: 'آپنه خواب (بررسی/CPAP)',
-                    c_inact: 'کم‌تحرکی فیزیکی (افزایش فعالیت بدنی)'
-                },
-                map_chads: {
-                    chads_hf: 'نارسایی قلبی (۱ امتیاز)',
-                    chads_htn: 'پرفشاری خون (۱ امتیاز)',
-                    chads_age75: 'سن ≥ ۷۵ سال (۲ امتیاز)',
-                    chads_dm: 'دیابت (۱ امتیاز)',
-                    chads_stroke: 'سکته مغزی/TIA/ترومبوآمبولی (۲ امتیاز)',
-                    chads_vasc: 'بیماری عروقی (۱ امتیاز)',
-                    chads_age65: 'سن ۶۵ تا ۷۴ سال (۱ امتیاز)'
-                },
-                map_ak: {
-                    none: 'بدون اندیکاسیون (۰ امتیاز)',
-                    doac: 'DOAC (انتخاب اول)',
-                    warfarin: 'وارفارین (دریچه مکانیکی / تنگی شدید میترال)',
-                    abstain: 'عدم تجویز ضدانعقاد (ارزیابی فردی سود و زیان)'
-                },
-                map_strat: {
-                    rate: 'کنترل ضربان (Rate control)',
-                    rhythm: 'کنترل ریتم و ضربان (Rhythm & rate control)'
-                },
-                map_followup: {
-                    '3_6m': '۳ تا ۶ ماه (بیمار شکننده / بیماری‌های همراه / خطر بالای عوارض)',
-                    '18m': 'تا ۱/۵ سال (بیمار جوان‌تر و پایدار بدون مصرف DOAC)'
-                },
-                note_header: 'ارزیابی و مدیریت بالینی بر اساس CARE-AF',
-                note_acute: 'نحوه مدیریت: ارزیابی اورژانسی – ارجاع به اورژانس به علت ناپایداری همودینامیک/علائم شدید/ضربان بسیار بالا یا نیاز به کاردیوورژن تحت‌حاد.',
-                note_outpatient: 'نحوه مدیریت: مدیریت سرپایی.',
-                note_new_addon: ' AF تازه‌تشخیص: آزمایش‌های خون و اکوکاردیوگرافی درخواست شد؛ بررسی ارجاع به متخصص قلب.',
-                note_type: 'نوع فیبریلاسیون دهلیزی',
-                note_burden: 'بار آریتمی',
-                note_ehra: 'شدت علائم',
-                note_c_head: 'C – بیماری‌های همراه و عوامل خطر:',
-                note_c_selected: 'موارد نیازمند اصلاح/بهینه‌سازی',
-                note_c_default: 'بررسی فشار خون، نارسایی قلبی، وزن، مصرف الکل و سبک زندگی.',
-                note_a_head: 'A – پیشگیری از سکته مغزی (CHA₂DS₂-VA: {score} امتیاز):',
-                note_a_factors: 'عوامل خطر',
-                note_a_none: 'بدون عامل خطر (۰ امتیاز)',
-                note_a_decision: 'ارزیابی',
-                note_a_plan: 'تصمیم درمانی',
-                note_a_bleed: 'خطر خونریزی ارزیابی و لحاظ شد.',
-                note_r_head: 'R – کنترل علائم (ضربان / ریتم):',
-                note_r_strat: 'استراتژی انتخاب‌شده',
-                note_r_med: 'درمان / اقدام',
-                note_e_head: 'E – پیگیری:',
-                note_e_plan: 'بازه زمانی پیگیری'
-            }
-        };
+    <!-- STEP 2: C - COMORBIDITY -->
+    <div class="step-panel" id="step-1">
+      <div class="step-header">
+        <div class="step-kicker">C • Comorbidity</div>
+        <h2 data-i18n="s2_title">Behandla riskfaktorer och samsjuklighet först</h2>
+        <p class="step-desc" data-i18n="s2_desc">Ger bättre prognos (minskad sjuklighet/död) och lägre flimmerbörda.</p>
+      </div>
 
-        // Byt språk utan att återställa inmatade värden
-        function setLanguage(lang) {
-            if (!TRANSLATIONS[lang]) return;
-            currentLang = lang;
-            const t = TRANSLATIONS[lang];
+      <div class="section-group">
+        <span class="group-label" data-i18n="s2_select">Markera aktuella tillstånd att optimera</span>
+        <div class="option-grid" id="grid-comorb"></div>
+      </div>
 
-            // Sätt lang & dir (LTR / RTL)
-            document.documentElement.lang = lang;
-            document.documentElement.dir = t.dir;
-            document.title = t.page_title;
+      <div class="nav-footer">
+        <button class="btn-secondary" onclick="goStep(0)">← <span data-i18n="prev">Föregående</span></button>
+        <button class="btn-primary" onclick="goStep(2)"><span data-i18n="next_a">Nästa: A – Strokerisk</span> →</button>
+      </div>
+    </div>
 
-            // Uppdatera aktiva språkväljarknappar
-            ['sv', 'en', 'fa'].forEach(code => {
-                const btn = document.getElementById(`lang-btn-${code}`);
-                if (code === lang) {
-                    btn.classList.add('bg-warmGold', 'text-white');
-                    btn.classList.remove('text-gray-300', 'hover:text-white');
-                } else {
-                    btn.classList.remove('bg-warmGold', 'text-white');
-                    btn.classList.add('text-gray-300', 'hover:text-white');
-                }
-            });
+    <!-- STEP 3: A - AVOID STROKE -->
+    <div class="step-panel" id="step-2">
+      <div class="step-header">
+        <div class="step-kicker">A • Avoid Stroke</div>
+        <h2 data-i18n="s3_title">Skatta strokerisk med CHA₂DS₂-VA</h2>
+        <p class="step-desc" data-i18n="s3_desc">ESC 2024: Kön ingår inte längre. Risken är lika vid paroxysmalt och permanent FF.</p>
+      </div>
 
-            // Översätt alla statiska element med data-i18n
-            document.querySelectorAll('[data-i18n]').forEach(el => {
-                const key = el.getAttribute('data-i18n');
-                if (t[key] !== undefined) {
-                    el.innerHTML = t[key];
-                }
-            });
+      <div class="section-group">
+        <div class="option-grid" id="grid-cha2ds2"></div>
+        <div id="stroke-result"></div>
+      </div>
 
-            // Uppdatera placeholders
-            document.getElementById('flimmerborda-text').placeholder = t.burden_placeholder;
-            document.getElementById('med-val').placeholder = t.r_med_placeholder;
+      <details class="ref-box">
+        <summary data-i18n="s3_ref_title">Läkemedelsval & viktiga principer (DOAK / Warfarin)</summary>
+        <div class="ref-content" id="s3-ref-body"></div>
+      </details>
 
-            // Om användaren valde en snabbknapp för flimmerbörda, översätt även den texten
-            if (activeBurdenPresetKey && t[activeBurdenPresetKey]) {
-                document.getElementById('flimmerborda-text').value = t[activeBurdenPresetKey];
-            }
+      <div class="nav-footer">
+        <button class="btn-secondary" onclick="goStep(1)">← <span data-i18n="prev">Föregående</span></button>
+        <button class="btn-primary" onclick="goStep(3)"><span data-i18n="next_r">Nästa: R – Symtom & Rytm</span> →</button>
+      </div>
+    </div>
 
-            // Uppdatera dynamiska texter, poäng och journalanteckning
-            updateStrategyGuidance();
-        }
+    <!-- STEP 4: R - REDUCE SYMPTOMS -->
+    <div class="step-panel" id="step-3">
+      <div class="step-header">
+        <div class="step-kicker">R • Reduce Symptoms</div>
+        <h2 data-i18n="s4_title">Frekvenskontroll eller rytmkontroll?</h2>
+        <p class="step-desc" data-i18n="s4_desc">Väg kliniska faktorer och välj behandlingsstrategi.</p>
+      </div>
 
-        // Hantera ömsesidigt uteslutande åldersval i CHA2DS2-VA (65-74 vs >=75)
-        function handleChadsChange(checkbox) {
-            const age75 = document.getElementById('age-75');
-            const age65 = document.getElementById('age-65');
+      <div class="section-group">
+        <div class="strategy-cols">
+          <div class="strat-box">
+            <h4 data-i18n="favor_rate">Talar för frekvenskontroll</h4>
+            <div id="factors-rate"></div>
+          </div>
+          <div class="strat-box">
+            <h4 data-i18n="favor_rhythm">Talar för rytm- och frekvenskontroll</h4>
+            <div id="factors-rhythm"></div>
+          </div>
+        </div>
+      </div>
 
-            if (checkbox.id === 'age-75' && age75.checked) {
-                age65.checked = false;
-            } else if (checkbox.id === 'age-65' && age65.checked) {
-                age75.checked = false;
-            }
-            updateAll();
-        }
+      <div class="section-group">
+        <span class="group-label" data-i18n="s4_decision">Vald strategi</span>
+        <div class="option-grid" id="grid-strategy"></div>
+      </div>
 
-        // Snabbval för flimmerbörda med språkstöd
-        function setBurdenKey(presetKey) {
-            activeBurdenPresetKey = presetKey;
-            const field = document.getElementById('flimmerborda-text');
-            field.value = TRANSLATIONS[currentLang][presetKey] || '';
-            updateAll();
-        }
+      <details class="ref-box">
+        <summary data-i18n="s4_ref_rate">Verktyg & målvärden för frekvenskontroll</summary>
+        <div class="ref-content" id="s4-ref-rate-body"></div>
+      </details>
 
-        function onBurdenInput() {
-            activeBurdenPresetKey = null;
-            updateAll();
-        }
+      <details class="ref-box">
+        <summary data-i18n="s4_ref_rhythm">Verktyg för rytmkontroll & 24-timmarsregeln (ESC 2024)</summary>
+        <div class="ref-content" id="s4-ref-rhythm-body"></div>
+      </details>
 
-        // Växla mellan verktygsflikarna under R
-        function switchToolTab(tab) {
-            const rateBtn = document.getElementById('tab-btn-rate');
-            const rhythmBtn = document.getElementById('tab-btn-rhythm');
-            const ratePanel = document.getElementById('tool-panel-rate');
-            const rhythmPanel = document.getElementById('tool-panel-rhythm');
+      <div class="nav-footer">
+        <button class="btn-secondary" onclick="goStep(2)">← <span data-i18n="prev">Föregående</span></button>
+        <button class="btn-primary" onclick="goStep(4)"><span data-i18n="next_e">Nästa: E – Uppföljning</span> →</button>
+      </div>
+    </div>
 
-            if (tab === 'rate') {
-                rateBtn.classList.add('border-warmGold', 'text-slateHeader');
-                rateBtn.classList.remove('border-transparent', 'text-gray-500');
-                rhythmBtn.classList.remove('border-warmGold', 'text-slateHeader');
-                rhythmBtn.classList.add('border-transparent', 'text-gray-500');
-                ratePanel.classList.remove('hidden');
-                rhythmPanel.classList.add('hidden');
-            } else {
-                rhythmBtn.classList.add('border-warmGold', 'text-slateHeader');
-                rhythmBtn.classList.remove('border-transparent', 'text-gray-500');
-                rateBtn.classList.remove('border-warmGold', 'text-slateHeader');
-                rateBtn.classList.add('border-transparent', 'text-gray-500');
-                rhythmPanel.classList.remove('hidden');
-                ratePanel.classList.add('hidden');
-            }
-        }
+    <!-- STEP 5: E - EVALUATION & JOURNAL -->
+    <div class="step-panel" id="step-4">
+      <div class="step-header">
+        <div class="step-kicker">E • Evaluation</div>
+        <h2 data-i18n="s5_title">Individualiserad uppföljning & Journalunderlag</h2>
+        <p class="step-desc" data-i18n="s5_desc">Välj kontrollintervall och kopiera sammanfattningen till journalen.</p>
+      </div>
 
-        // Uppdatera vägledning under R baserat på ikryssade faktorer
-        function updateStrategyGuidance() {
-            const t = TRANSLATIONS[currentLang];
-            const rateCount = document.querySelectorAll('.rate-factor:checked').length;
-            const rhythmCount = document.querySelectorAll('.rhythm-factor:checked').length;
-            const hintEl = document.getElementById('strategy-hint');
+      <div class="section-group">
+        <span class="group-label" data-i18n="s5_interval">Uppföljningsintervall</span>
+        <div class="option-grid" id="grid-followup"></div>
+      </div>
 
-            if (rateCount === 0 && rhythmCount === 0) {
-                hintEl.innerHTML = t.r_hint_default;
-            } else if (rhythmCount > rateCount) {
-                hintEl.innerHTML = t.r_hint_rhythm;
-                switchToolTab('rhythm');
-            } else if (rateCount > rhythmCount) {
-                hintEl.innerHTML = t.r_hint_rate;
-                switchToolTab('rate');
-            } else {
-                hintEl.innerHTML = t.r_hint_tie;
-            }
-            updateAll();
-        }
+      <div class="section-group">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <span class="group-label" style="margin:0;" data-i18n="s5_journal">Färdig journalanteckning</span>
+          <button class="btn-primary" onclick="copyJournal()" id="copy-btn" style="padding:0.45rem 0.9rem; font-size:0.8rem;" data-i18n="copy">Kopiera text</button>
+        </div>
+        <div class="journal-box" id="journal-output"></div>
+      </div>
 
-        // Huvudfunktion som uppdaterar UI-varningar, poäng och journaltext på aktivt språk
-        function updateAll() {
-            const t = TRANSLATIONS[currentLang];
+      <div class="nav-footer">
+        <button class="btn-secondary" onclick="goStep(3)">← <span data-i18n="prev">Föregående</span></button>
+        <button class="btn-ghost" onclick="goStep(0)" data-i18n="back_start">Börja om från steg 1</button>
+      </div>
+    </div>
 
-            // 1. Första bedömning
-            const isAkut = document.getElementById('akut-check').checked;
-            const isNydiag = document.getElementById('nydiag-check').checked;
-            document.getElementById('akut-alert').classList.toggle('hidden', !isAkut);
-            document.getElementById('nydiag-alert').classList.toggle('hidden', !isNydiag);
+  </div>
+</main>
 
-            const ffTypEl = document.querySelector('input[name="ff-typ"]:checked');
-            const ffTyp = ffTypEl ? t.map_type[ffTypEl.value] : t.not_specified;
-            const flimmerBorda = document.getElementById('flimmerborda-text').value.trim() || t.not_specified;
-            const ehraEl = document.querySelector('input[name="ehra"]:checked');
-            const ehra = ehraEl ? t.map_ehra[ehraEl.value] : t.not_specified;
+<script>
+const I18N = {
+  sv: {
+    subtitle: "ESC 2024 • Kliniskt beslutsstöd",
+    reset: "Återställ",
+    nav1: "Bedömning", nav2: "Samsjuklighet", nav3: "Stroke (CHA₂DS₂-VA)", nav4: "Symtom & Rytm", nav5: "Uppföljning",
+    prev: "Föregående",
+    next_c: "Nästa: C – Samsjuklighet",
+    next_a: "Nästa: A – Strokerisk",
+    next_r: "Nästa: R – Symtom & Rytm",
+    next_e: "Nästa: E – Uppföljning",
+    back_start: "Tillbaka till steg 1",
+    copy: "Kopiera text",
+    copied: "Kopierad!",
 
-            // 2. C - Comorbidity
-            const comorbs = Array.from(document.querySelectorAll('.comorb-check:checked')).map(cb => {
-                const k = cb.getAttribute('data-key');
-                return t.map_comorb[k] || '';
-            });
+    s1_kicker: "Steg 1 • Innan CARE",
+    s1_title: "Första bedömning & Kartläggning",
+    s1_desc: "Avgör vårdnivå och klassificera flimmertyp samt symtomgrad.",
+    s1_triage: "Akut eller poliklinisk handläggning?",
+    acute_t: "Akut påverkad / subakut konvertering",
+    acute_s: "Hemodynamisk påverkan, uttalade symtom eller mycket hög frekvens",
+    newaf_t: "Nydiagnostiserat förmaksflimmer",
+    newaf_s: "Kräver lab, ekokardiografi och ev. kardiologremiss",
+    alert_acute: "Remiss till akutmottagning rekommenderas vid hemodynamisk påverkan, uttalade symtom, mycket hög hjärtfrekvens eller indikation för subakut konvertering.",
+    alert_newaf: "Poliklinisk handläggning: Beställ lab + ekokardiografi och överväg remiss till kardiolog. Fortsätt enligt CARE.",
+    alert_pol: "Poliklinisk handläggning lämplig. Gå vidare enligt CARE.",
 
-            // 3. A - CHA2DS2-VA kalkylator
-            let chadsScore = 0;
-            const chadsFactors = [];
-            document.querySelectorAll('.chadsva-check:checked').forEach(cb => {
-                chadsScore += parseInt(cb.getAttribute('data-points'), 10);
-                const k = cb.getAttribute('data-key');
-                if (t.map_chads[k]) chadsFactors.push(t.map_chads[k]);
-            });
+    s1_type: "Typ av förmaksflimmer",
+    aftypes: [
+      { id: "first", label: "Förstagångs-FF" },
+      { id: "parox", label: "Paroxysmalt (≤ 48 h)" },
+      { id: "pers", label: "Persisterande (> 7 d)" },
+      { id: "longpers", label: "Långvarigt persisterande (> 1 år)" },
+      { id: "perm", label: "Permanent (accepterat)" }
+    ],
 
-            document.getElementById('chadsva-score-badge').textContent = `${chadsScore} ${t.unit_pts}`;
-            document.getElementById('sidebar-chads-pill').textContent = `CHA₂DS₂-VA: ${chadsScore} ${t.unit_pts}`;
+    s1_ehra: "Symtomgrad (EHRA-klass)",
+    ehra: [
+      { id: "I", title: "EHRA I", sub: "Inga symtom" },
+      { id: "II", title: "EHRA II", sub: "Lindriga – normal aktivitet påverkas ej" },
+      { id: "III", title: "EHRA III", sub: "Svåra – normal aktivitet påverkas" },
+      { id: "IV", title: "EHRA IV", sub: "Invalidiserande – klarar ej normal aktivitet" }
+    ],
 
-            const resultBox = document.getElementById('anticoag-result-box');
-            const akSelect = document.getElementById('ak-val');
-            let akRecShort = '';
+    s1_burden: "Flimmerbörda (hur ofta & hur länge?)",
+    burdens: ["Enstaka korta episoder", "Återkommande episoder", "Dagligen / mestadels i FF", "Kontinuerligt"],
+    burden_ph: "Valfri kommentar om episodlängd/frekvens...",
 
-            if (chadsScore >= 2) {
-                resultBox.className = 'rounded-xl p-4 border-2 border-warmGold bg-warmGoldLight transition-all';
-                resultBox.innerHTML = `
-                    <span class="text-xs uppercase tracking-wider font-bold text-warmGold block">${t.rec_high_kicker.replace('{score}', chadsScore)}</span>
-                    <h3 class="font-bold text-lg text-slateHeader mt-0.5">${t.rec_high_title}</h3>
-                    <p class="text-xs text-gray-700 mt-1">${t.rec_high_desc}</p>
-                `;
-                akRecShort = t.rec_short_high.replace('{score}', chadsScore);
-                if (akSelect.value === 'none') {
-                    akSelect.value = 'doac';
-                }
-            } else if (chadsScore === 1) {
-                resultBox.className = 'rounded-xl p-4 border-2 border-blue-300 bg-vissBlue transition-all';
-                resultBox.innerHTML = `
-                    <span class="text-xs uppercase tracking-wider font-bold text-vissBlueDark block">${t.rec_gray_kicker}</span>
-                    <h3 class="font-bold text-lg text-slateHeader mt-0.5">${t.rec_gray_title}</h3>
-                    <p class="text-xs text-gray-700 mt-1">${t.rec_gray_desc}</p>
-                `;
-                akRecShort = t.rec_short_gray;
-            } else {
-                resultBox.className = 'rounded-xl p-4 border-2 border-gray-200 bg-gray-50 transition-all';
-                resultBox.innerHTML = `
-                    <span class="text-xs uppercase tracking-wider font-bold text-gray-500 block">${t.rec_low_kicker}</span>
-                    <h3 class="font-bold text-lg text-gray-900 mt-0.5">${t.rec_low_title}</h3>
-                    <p class="text-xs text-gray-600 mt-1">${t.rec_low_desc}</p>
-                `;
-                akRecShort = t.rec_short_low;
-            }
+    s2_title: "Behandla riskfaktorer och samsjuklighet först",
+    s2_desc: "Ger bättre prognos (minskad sjuklighet/död) och lägre flimmerbörda.",
+    s2_select: "Markera aktuella tillstånd att optimera",
+    comorbs: [
+      { id: "htn", title: "Hypertoni", sub: "Blodtrycksbehandling" },
+      { id: "hf", title: "Hjärtsvikt", sub: "Optimerad sviktbehandling" },
+      { id: "obes", title: "Övervikt / obesitas", sub: "Viktnedgång" },
+      { id: "alc", title: "Alkohol", sub: "Minskad konsumtion" },
+      { id: "dm", title: "Diabetes", sub: "Glykemisk kontroll" },
+      { id: "osa", title: "Sömnapné", sub: "Utredning / CPAP" },
+      { id: "inact", title: "Fysisk inaktivitet", sub: "Regelbunden motion" }
+    ],
 
-            const akValText = t.map_ak[akSelect.value] || '';
-            const bleedChecked = document.getElementById('bleed-check').checked;
+    s3_title: "Skatta strokerisk med CHA₂DS₂-VA",
+    s3_desc: "ESC 2024: Kön ingår inte längre. Risken är lika vid paroxysmalt och permanent FF.",
+    cha: [
+      { id: "hf", title: "Hjärtsvikt", pts: 1 },
+      { id: "htn", title: "Hypertoni", pts: 1 },
+      { id: "age75", title: "Ålder ≥ 75 år", pts: 2, group: "age" },
+      { id: "dm", title: "Diabetes", pts: 1 },
+      { id: "stroke", title: "Tidigare stroke / TIA / TE", pts: 2 },
+      { id: "vasc", title: "Vaskulär sjukdom", pts: 1 },
+      { id: "age65", title: "Ålder 65–74 år", pts: 1, group: "age" }
+    ],
+    score_pts: "poäng",
+    rec_high_t: "Antikoagulation rekommenderas (≥ 2 p)",
+    rec_high_s: "DOAK är förstahandsval. Värdera alltid blödningsrisk.",
+    rec_mid_t: "Gråzon – överväg antikoagulation (1 p)",
+    rec_mid_s: "Särskilt om poängen betingas av ålder 65–74 år. Värdera blödningsrisk.",
+    rec_low_t: "Ej antikoagulation (0 p)",
+    rec_low_s: "Ingen indikation för strokeprofylax (förutom inför ev. elkonvertering).",
+    s3_ref_title: "Läkemedelsval & viktiga principer (DOAK / Warfarin)",
+    s3_ref_html: `
+      <div>• <strong>DOAK är förstahandsval.</strong></div>
+      <div>• <strong>Warfarin</strong> används vid mekanisk hjärtklaff eller signifikant mitralstenos.</div>
+      <div>• Tromboembolirisken är likvärdig vid paroxysmalt, persisterande och permanent FF, samt vid asymtomatiskt och symtomatiskt FF.</div>
+      <div>• Värdera alltid blödningsrisken parallellt.</div>
+    `,
 
-            // 4. R - Strategi & Läkemedel
-            const stratEl = document.querySelector('input[name="strategi"]:checked');
-            const strategi = stratEl ? t.map_strat[stratEl.value] : t.not_established;
-            const medVal = document.getElementById('med-val').value.trim();
+    s4_title: "Frekvenskontroll eller rytmkontroll?",
+    s4_desc: "Väg kliniska faktorer och välj behandlingsstrategi.",
+    favor_rate: "Talar för frekvenskontroll",
+    favor_rhythm: "Talar för rytm- och frekvenskontroll",
+    rate_factors: ["Hög ålder eller skörhet", "Lång flimmerduration", "Permanent förmaksflimmer", "Inga eller lindriga symtom"],
+    rhythm_factors: ["Nydiagnostiserat FF", "Lägre ålder", "Symtomatiskt FF", "Hjärtsvikt"],
+    s4_decision: "Vald strategi",
+    strategies: [
+      { id: "rate", title: "Frekvenskontroll", sub: "Endast frekvensreglering (betablockerare i första hand)" },
+      { id: "rhythm", title: "Rytm- och frekvenskontroll", sub: "Syftar till att återställa och bibehålla sinusrytm" }
+    ],
+    s4_ref_rate: "Verktyg & målvärden för frekvenskontroll",
+    s4_ref_rate_html: `
+      <div>• <strong>Behandlingsmål:</strong> Vilofrekvens <strong>&lt; 110/min</strong> – eller <strong>&lt; 80/min</strong> vid symtom eller vänsterkammarpåverkan.</div>
+      <div>• <strong>Förstahandsval:</strong> Betablockerare (bisoprolol, metoprolol). Försiktighet vid akut dekompensation och svår astma/obstruktivitet.</div>
+      <div>• <strong>Alternativ:</strong> Kalciumantagonist (verapamil) vid <strong>EF ≥ 40 %</strong>. Kontraindicerat vid EF &lt; 40 %.</div>
+      <div>• <strong>Tillägg:</strong> Digoxin (kombineras med betablockerare eller verapamil). Beakta bradykardirisk och kontrollera S-digoxin frikostigt hos äldre och vid nedsatt njurfunktion.</div>
+    `,
+    s4_ref_rhythm: "Verktyg för rytmkontroll & 24-timmarsregeln (ESC 2024)",
+    s4_ref_rhythm_html: `
+      <div>• <strong>Elkonvertering (24-timmarsregeln):</strong> Inom <strong>24 timmar</strong> utan antikoagulation – annars minst 3 veckors adekvat förbehandling. <em>(Undantag VISS: Vid CHA₂DS₂-VA 0–1 p kan elkonvertering ske upp till 48 h).</em></div>
+      <div>• <strong>Antiarytmika:</strong> Dronedaron, amiodaron, sotalol, flekainid – <strong>initieras och följs av kardiolog</strong> (risk för allvarliga biverkningar). Sätt ut vid permanent FF efter kontakt med kardiolog.</div>
+      <div>• <strong>Kateterablation:</strong> Lungvensisolering via kardiolog.</div>
+    `,
 
-            // 5. E - Uppföljning
-            const uppfoljEl = document.querySelector('input[name="uppfoljning"]:checked');
-            const uppfoljning = uppfoljEl ? t.map_followup[uppfoljEl.value] : t.not_specified;
+    s5_title: "Individualiserad uppföljning & Journalunderlag",
+    s5_desc: "Välj kontrollintervall och kopiera sammanfattningen till journalen.",
+    s5_interval: "Uppföljningsintervall",
+    followups: [
+      { id: "3-6m", title: "3–6 månader", sub: "Sköra patienter, samsjuklighet och hög komplikationsrisk" },
+      { id: "18m", title: "Upp till 1½ år", sub: "Yngre, välreglerade patienter med få riskfaktorer och utan DOAK" }
+    ],
+    s5_journal: "Färdig journalanteckning",
 
-            // Uppdatera status-badges i sidopanelen
-            const badgesContainer = document.getElementById('status-badges');
-            let badgesHTML = '';
-            if (isAkut) {
-                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-red-100 text-red-800 font-bold border border-red-200">${t.badge_acute}</span>`;
-            } else {
-                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-700 font-medium">${t.badge_outpatient}</span>`;
-            }
-            if (isNydiag) {
-                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-blue-100 text-blue-900 font-medium">${t.badge_new}</span>`;
-            }
-            badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 font-medium border border-amber-200">${akRecShort}</span>`;
-            if (stratEl) {
-                badgesHTML += `<span class="px-2.5 py-1 rounded-md bg-gray-100 text-gray-800 font-medium">${strategi}</span>`;
-            }
-            badgesContainer.innerHTML = badgesHTML;
+    j_head: "BEDÖMNING & HANDLÄGGNING ENLIGT CARE-AF",
+    j_triage: "Vårdnivå",
+    j_triage_acute: "Remiss till akutmottagning (hemodynamisk påverkan / uttalade symtom / subakut konvertering).",
+    j_triage_new: "Poliklinisk handläggning. Nydiagnostiserat FF – lab och ekokardiografi beställt (ev. kardiologremiss).",
+    j_triage_pol: "Poliklinisk handläggning.",
+    j_char: "Klassificering",
+    j_c: "C (Samsjuklighet)",
+    j_c_none: "Inga specifika samsjukligheter markerade.",
+    j_a: "A (Strokeprofylax)",
+    j_r: "R (Symtom & Rytm)",
+    j_e: "E (Uppföljning)",
+    j_not_set: "Ej angivet"
+  },
 
-            // Justera riktning på journal-textarea
-            const journalEl = document.getElementById('journal-output');
-            journalEl.dir = t.dir;
-            const sep = currentLang === 'fa' ? '، ' : ', ';
+  en: {
+    subtitle: "ESC 2024 • Clinical Decision Support",
+    reset: "Reset",
+    nav1: "Assessment", nav2: "Comorbidity", nav3: "Stroke (CHA₂DS₂-VA)", nav4: "Symptoms & Rhythm", nav5: "Follow-up",
+    prev: "Previous",
+    next_c: "Next: C – Comorbidity",
+    next_a: "Next: A – Stroke Risk",
+    next_r: "Next: R – Symptoms & Rhythm",
+    next_e: "Next: E – Follow-up",
+    back_start: "Back to Step 1",
+    copy: "Copy note",
+    copied: "Copied!",
 
-            // Bygg strukturerad journalanteckning på valt språk
-            let lines = [];
-            lines.push(t.note_header);
-            lines.push('----------------------------------------');
-            
-            if (isAkut) {
-                lines.push(t.note_acute);
-            } else {
-                lines.push(`${t.note_outpatient}${isNydiag ? t.note_new_addon : ''}`);
-            }
+    s1_kicker: "Step 1 • Before CARE",
+    s1_title: "Initial Assessment & Classification",
+    s1_desc: "Determine level of care and classify AF pattern and symptom burden.",
+    s1_triage: "Emergency or outpatient management?",
+    acute_t: "Hemodynamically unstable / subacute cardioversion",
+    acute_s: "Unstable vitals, severe symptoms, or very high heart rate",
+    newaf_t: "Newly diagnosed atrial fibrillation",
+    newaf_s: "Requires lab tests, echocardiography, and possible cardiology referral",
+    alert_acute: "Refer to Emergency Department due to hemodynamic instability, severe symptoms, very high heart rate, or indication for subacute cardioversion.",
+    alert_newaf: "Outpatient management: Order labs + echocardiography and consider cardiology referral. Proceed with CARE.",
+    alert_pol: "Outpatient management appropriate. Proceed with CARE.",
 
-            lines.push(`${t.note_type}: ${ffTyp}`);
-            lines.push(`${t.note_burden}: ${flimmerBorda}`);
-            lines.push(`${t.note_ehra}: ${ehra}`);
-            lines.push('');
+    s1_type: "Type of atrial fibrillation",
+    aftypes: [
+      { id: "first", label: "First-diagnosed AF" },
+      { id: "parox", label: "Paroxysmal (≤ 48 h)" },
+      { id: "pers", label: "Persistent (> 7 days)" },
+      { id: "longpers", label: "Long-standing persistent (> 1 yr)" },
+      { id: "perm", label: "Permanent (accepted)" }
+    ],
 
-            lines.push(t.note_c_head);
-            if (comorbs.length > 0) {
-                lines.push(`${t.note_c_selected}: ${comorbs.join(sep)}.`);
-            } else {
-                lines.push(t.note_c_default);
-            }
-            lines.push('');
+    s1_ehra: "Symptom severity (EHRA class)",
+    ehra: [
+      { id: "I", title: "EHRA I", sub: "No symptoms" },
+      { id: "II", title: "EHRA II", sub: "Mild – normal daily activity not affected" },
+      { id: "III", title: "EHRA III", sub: "Severe – normal daily activity affected" },
+      { id: "IV", title: "EHRA IV", sub: "Disabling – normal daily activity discontinued" }
+    ],
 
-            lines.push(t.note_a_head.replace('{score}', chadsScore));
-            lines.push(`${t.note_a_factors}: ${chadsFactors.length > 0 ? chadsFactors.join(sep) : t.note_a_none}.`);
-            lines.push(`${t.note_a_decision}: ${akRecShort}. ${t.note_a_plan}: ${akValText}.`);
-            if (bleedChecked) {
-                lines.push(t.note_a_bleed);
-            }
-            lines.push('');
+    s1_burden: "AF burden (how often & how long?)",
+    burdens: ["Infrequent short episodes", "Recurrent episodes", "Daily / mostly in AF", "Continuous"],
+    burden_ph: "Optional note on episode duration/frequency...",
 
-            lines.push(t.note_r_head);
-            lines.push(`${t.note_r_strat}: ${strategi}.`);
-            if (medVal) {
-                lines.push(`${t.note_r_med}: ${medVal}`);
-            }
-            lines.push('');
+    s2_title: "Manage comorbidities and risk factors first",
+    s2_desc: "Improves prognosis (reduced morbidity/mortality) and lowers AF burden.",
+    s2_select: "Select conditions to optimize",
+    comorbs: [
+      { id: "htn", title: "Hypertension", sub: "Blood pressure control" },
+      { id: "hf", title: "Heart failure", sub: "Optimized HF therapy" },
+      { id: "obes", title: "Overweight / obesity", sub: "Weight reduction" },
+      { id: "alc", title: "Alcohol", sub: "Reduced intake" },
+      { id: "dm", title: "Diabetes", sub: "Glycemic control" },
+      { id: "osa", title: "Sleep apnea", sub: "Evaluation / CPAP" },
+      { id: "inact", title: "Physical inactivity", sub: "Regular exercise" }
+    ],
 
-            lines.push(t.note_e_head);
-            lines.push(`${t.note_e_plan}: ${uppfoljning}.`);
+    s3_title: "Assess stroke risk with CHA₂DS₂-VA",
+    s3_desc: "ESC 2024: Sex category removed. Stroke risk is equal in paroxysmal and permanent AF.",
+    cha: [
+      { id: "hf", title: "Heart failure", pts: 1 },
+      { id: "htn", title: "Hypertension", pts: 1 },
+      { id: "age75", title: "Age ≥ 75 years", pts: 2, group: "age" },
+      { id: "dm", title: "Diabetes", pts: 1 },
+      { id: "stroke", title: "Prior stroke / TIA / TE", pts: 2 },
+      { id: "vasc", title: "Vascular disease", pts: 1 },
+      { id: "age65", title: "Age 65–74 years", pts: 1, group: "age" }
+    ],
+    score_pts: "points",
+    rec_high_t: "Anticoagulation recommended (≥ 2 pts)",
+    rec_high_s: "DOAC is first-line. Always assess bleeding risk.",
+    rec_mid_t: "Gray zone – consider anticoagulation (1 pt)",
+    rec_mid_s: "Especially if driven by age 65–74 years. Assess bleeding risk.",
+    rec_low_t: "No anticoagulation (0 pts)",
+    rec_low_s: "No indication for stroke prophylaxis (unless prior to cardioversion).",
+    s3_ref_title: "Drug selection & key principles (DOAC / Warfarin)",
+    s3_ref_html: `
+      <div>• <strong>DOAC is first-line therapy.</strong></div>
+      <div>• <strong>Warfarin</strong> is indicated for mechanical heart valves or moderate-to-severe mitral stenosis.</div>
+      <div>• Thromboembolic risk is comparable across paroxysmal, persistent, and permanent AF, as well as asymptomatic vs symptomatic AF.</div>
+      <div>• Always evaluate modifiable bleeding risk factors.</div>
+    `,
 
-            journalEl.value = lines.join('\n');
-        }
+    s4_title: "Rate control or rhythm control?",
+    s4_desc: "Weigh clinical factors and select the primary symptom strategy.",
+    favor_rate: "Favors rate control",
+    favor_rhythm: "Favors rhythm & rate control",
+    rate_factors: ["Advanced age or frailty", "Long AF duration", "Permanent AF", "No or mild symptoms"],
+    rhythm_factors: ["Newly diagnosed AF", "Younger age", "Symptomatic AF", "Heart failure"],
+    s4_decision: "Selected strategy",
+    strategies: [
+      { id: "rate", title: "Rate control", sub: "Rate regulation only (beta-blocker first-line)" },
+      { id: "rhythm", title: "Rhythm & rate control", sub: "Aims to restore and maintain sinus rhythm" }
+    ],
+    s4_ref_rate: "Rate control tools & heart rate targets",
+    s4_ref_rate_html: `
+      <div>• <strong>Target:</strong> Resting heart rate <strong>&lt; 110 bpm</strong> – or <strong>&lt; 80 bpm</strong> if symptomatic or LV dysfunction.</div>
+      <div>• <strong>First-line:</strong> Beta-blockers (bisoprolol, metoprolol). Caution in acute decompensation and severe asthma.</div>
+      <div>• <strong>Alternative:</strong> Calcium channel blocker (verapamil) if <strong>LVEF ≥ 40%</strong>. Contraindicated if LVEF &lt; 40%.</div>
+      <div>• <strong>Add-on:</strong> Digoxin (combined with beta-blocker or verapamil). Monitor S-digoxin in elderly and renal impairment.</div>
+    `,
+    s4_ref_rhythm: "Rhythm control tools & 24-hour rule (ESC 2024)",
+    s4_ref_rhythm_html: `
+      <div>• <strong>Electrical cardioversion (24-hour rule):</strong> Within <strong>24 hours</strong> of onset without prior anticoagulation – otherwise at least 3 weeks of therapeutic anticoagulation. <em>(Local exception: Up to 48 h if CHA₂DS₂-VA 0–1 pt).</em></div>
+      <div>• <strong>Antiarrhythmic drugs:</strong> Dronedarone, amiodarone, sotalol, flecainide – <strong>initiated and monitored by cardiology</strong>. Discontinue if AF becomes permanent.</div>
+      <div>• <strong>Catheter ablation:</strong> Pulmonary vein isolation via cardiology.</div>
+    `,
 
-        // Kopiera journalanteckning till urklipp (iFrame-säker metod)
-        function copyJournalText() {
-            const textarea = document.getElementById('journal-output');
-            textarea.select();
-            textarea.setSelectionRange(0, 99999);
-            try {
-                document.execCommand('copy');
-                const feedback = document.getElementById('copy-feedback');
-                feedback.classList.remove('hidden');
-                setTimeout(() => {
-                    feedback.classList.add('hidden');
-                }, 3000);
-            } catch (err) {
-                console.error('Copy failed:', err);
-            }
-        }
+    s5_title: "Individualized Follow-up & Clinical Note",
+    s5_desc: "Choose follow-up interval and copy the structured note to the medical record.",
+    s5_interval: "Follow-up interval",
+    followups: [
+      { id: "3-6m", title: "3–6 months", sub: "Frail patients, multimorbidity, and high complication risk" },
+      { id: "18m", title: "Up to 1½ years", sub: "Younger, well-controlled patients with few risk factors and no DOAC" }
+    ],
+    s5_journal: "Generated clinical note",
 
-        // Återställ hela formuläret för nästa patient (behåller aktivt språk)
-        function resetForm() {
-            document.querySelectorAll('input[type="checkbox"]').forEach(cb => cb.checked = false);
-            document.querySelectorAll('input[type="radio"]').forEach(rb => rb.checked = false);
-            activeBurdenPresetKey = null;
-            document.getElementById('flimmerborda-text').value = '';
-            document.getElementById('med-val').value = '';
-            document.getElementById('ak-val').value = 'none';
-            updateStrategyGuidance();
-            updateAll();
-            window.scrollTo({ top: 0, behavior: 'smooth' });
-        }
+    j_head: "ASSESSMENT & MANAGEMENT ACCORDING TO CARE-AF",
+    j_triage: "Level of care",
+    j_triage_acute: "Refer to Emergency Department (hemodynamic instability / severe symptoms / subacute cardioversion).",
+    j_triage_new: "Outpatient management. Newly diagnosed AF – lab work and echocardiography ordered (consider cardiology referral).",
+    j_triage_pol: "Outpatient management.",
+    j_char: "Classification",
+    j_c: "C (Comorbidities)",
+    j_c_none: "No specific comorbidities selected.",
+    j_a: "A (Stroke prophylaxis)",
+    j_r: "R (Symptoms & Rhythm)",
+    j_e: "E (Follow-up)",
+    j_not_set: "Not specified"
+  },
 
-        // Initiera vid sidladdning
-        window.onload = function() {
-            setLanguage('sv');
-        };
-    </script>
+  fa: {
+    subtitle: "ESC 2024 • راهنمای تصمیم‌گیری بالینی",
+    reset: "بازنشانی",
+    nav1: "ارزیابی اولیه", nav2: "بیماری‌های همراه", nav3: "سکته (CHA₂DS₂-VA)", nav4: "علائم و ریتم", nav5: "پیگیری و پرونده",
+    prev: "قبلی",
+    next_c: "بعدی: C – بیماری‌های همراه",
+    next_a: "بعدی: A – خطر سکته",
+    next_r: "بعدی: R – علائم و ریتم",
+    next_e: "بعدی: E – پیگیری",
+    back_start: "بازگشت به مرحله ۱",
+    copy: "کپی متن",
+    copied: "کپی شد!",
+
+    s1_kicker: "مرحله ۱ • پیش از CARE",
+    s1_title: "ارزیابی اولیه و طبقه‌بندی",
+    s1_desc: "تعیین سطح مراقبت و دسته‌بندی نوع فیبریلاسیون دهلیزی و شدت علائم.",
+    s1_triage: "مدیریت اورژانسی یا سرپایی؟",
+    acute_t: "ناپایداری همودینامیک / کاردیوورژن تحت‌حاد",
+    acute_s: "اختلال همودینامیک، علائم شدید یا ضربان قلب بسیار بالا",
+    newaf_t: "فیبریلاسیون دهلیزی تازه‌تشخیص‌داده‌شده",
+    newaf_s: "نیاز به آزمایش، اکوکاردیوگرافی و در صورت لزوم ارجاع به کاردیولوژی",
+    alert_acute: "ارجاع به بخش اورژانس به دلیل ناپایداری همودینامیک، علائم شدید، ضربان قلب بسیار بالا یا اندیکاسیون کاردیوورژن تحت‌حاد توصیه می‌شود.",
+    alert_newaf: "مدیریت سرپایی: درخواست آزمایش + اکوکاردیوگرافی و بررسی ارجاع به متخصص قلب. ادامه بر اساس CARE.",
+    alert_pol: "مدیریت سرپایی مناسب است. ادامه بر اساس الگوریتم CARE.",
+
+    s1_type: "نوع فیبریلاسیون دهلیزی (AF)",
+    aftypes: [
+      { id: "first", label: "اولین اپیزود تشخیص‌داده‌شده" },
+      { id: "parox", label: "پاروکسیمال (≤ ۴۸ ساعت)" },
+      { id: "pers", label: "پایدار / پرسیستنت (> ۷ روز)" },
+      { id: "longpers", label: "پایدار طولانی‌مدت (> ۱ سال)" },
+      { id: "perm", label: "دائمی / پرمننت (پذیرفته‌شده)" }
+    ],
+
+    s1_ehra: "شدت علائم (کلاس EHRA)",
+    ehra: [
+      { id: "I", title: "EHRA I", sub: "بدون علامت" },
+      { id: "II", title: "EHRA II", sub: "علائم خفیف – فعالیت روزانه مختل نیست" },
+      { id: "III", title: "EHRA III", sub: "علائم شدید – فعالیت روزانه تحت تأثیر است" },
+      { id: "IV", title: "EHRA IV", sub: "علائم ناتوان‌کننده – ناتوانی در انجام فعالیت روزانه" }
+    ],
+
+    s1_burden: "بار فیبریلاسیون (تکرار و مدت اپیزودها)",
+    burdens: ["اپیزودهای کوتاه و پراکنده", "اپیزودهای راجعه", "روزانه / اغلب در ریتم AF", "مداوم"],
+    burden_ph: "توضیح اختیاری درباره مدت و تعداد اپیزودها...",
+
+    s2_title: "ابتدا عوامل خطر و بیماری‌های همراه را درمان کنید",
+    s2_desc: "بهبود پیش‌آگهی (کاهش مرگ‌ومیر و عوارض) و کاهش بار فیبریلاسیون.",
+    s2_select: "موارد نیازمند بهینه‌سازی را انتخاب کنید",
+    comorbs: [
+      { id: "htn", title: "پرفشاری خون", sub: "کنترل فشار خون" },
+      { id: "hf", title: "نارسایی قلبی", sub: "بهینه‌سازی درمان نارسایی قلب" },
+      { id: "obes", title: "اضافه‌وزن / چاقی", sub: "کاهش وزن" },
+      { id: "alc", title: "مصرف الکل", sub: "کاهش مصرف" },
+      { id: "dm", title: "دیابت", sub: "کنترل قند خون" },
+      { id: "osa", title: "آپنه خواب", sub: "بررسی / درمان CPAP" },
+      { id: "inact", title: "کم‌تحرکی", sub: "فعالیت بدنی منظم" }
+    ],
+
+    s3_title: "ارزیابی خطر سکته با CHA₂DS₂-VA",
+    s3_desc: "ESC 2024: جنسیت از امتیازدهی حذف شده است. خطر در AF پاروکسیمال و دائمی یکسان است.",
+    cha: [
+      { id: "hf", title: "نارسایی قلبی", pts: 1 },
+      { id: "htn", title: "پرفشاری خون", pts: 1 },
+      { id: "age75", title: "سن ≥ ۷۵ سال", pts: 2, group: "age" },
+      { id: "dm", title: "دیابت", pts: 1 },
+      { id: "stroke", title: "سابقه سکته مغزی / TIA / ترومبوآمبولی", pts: 2 },
+      { id: "vasc", title: "بیماری عروقی", pts: 1 },
+      { id: "age65", title: "سن ۶۵ تا ۷۴ سال", pts: 1, group: "age" }
+    ],
+    score_pts: "امتیاز",
+    rec_high_t: "درمان ضدانعقاد توصیه می‌شود (≥ ۲ امتیاز)",
+    rec_high_s: "DOAC انتخاب اول است. همیشه خطر خونریزی را ارزیابی کنید.",
+    rec_mid_t: "منطقه خاکستری – ضدانعقاد را مد نظر قرار دهید (۱ امتیاز)",
+    rec_mid_s: "به‌ویژه اگر امتیاز ناشی از سن ۶۵–۷۴ سال باشد. خطر خونریزی را بسنجید.",
+    rec_low_t: "بدون درمان ضدانعقاد (۰ امتیاز)",
+    rec_low_s: "اندیکاسیونی برای پروفیلاکسی سکته وجود ندارد (مگر پیش از کاردیوورژن).",
+    s3_ref_title: "انتخاب دارو و اصول کلیدی (DOAC / وارفارین)",
+    s3_ref_html: `
+      <div>• <strong>DOAC انتخاب اول درمانی است.</strong></div>
+      <div>• <strong>وارفارین</strong> در دریچه مصنوعی مکانیکی قلب یا تنگی میترال قابل‌توجه تجویز می‌شود.</div>
+      <div>• خطر ترومبوآمبولی در AF پاروکسیمال، پایدار و دائمی (و همچنین بدون علامت یا علامت‌دار) یکسان است.</div>
+      <div>• همواره عوامل خطر خونریزی را ارزیابی کنید.</div>
+    `,
+
+    s4_title: "کنترل ضربان (Rate) یا کنترل ریتم (Rhythm)؟",
+    s4_desc: "عوامل بالینی را بسنجید و استراتژی درمانی را انتخاب کنید.",
+    favor_rate: "به نفع کنترل ضربان (Rate)",
+    favor_rhythm: "به نفع کنترل ریتم و ضربان",
+    rate_factors: ["سن بالا یا شکنندگی (Frailty)", "مدت طولانی AF", "فیبریلاسیون دهلیزی دائمی", "بدون علامت یا علائم خفیف"],
+    rhythm_factors: ["AF تازه‌تشخیص‌داده‌شده", "سن پایین‌تر", "AF علامت‌دار", "نارسایی قلبی"],
+    s4_decision: "استراتژی انتخاب‌شده",
+    strategies: [
+      { id: "rate", title: "کنترل ضربان (Rate control)", sub: "فقط تنظیم ضربان قلب (بتابلوکر انتخاب اول)" },
+      { id: "rhythm", title: "کنترل ریتم و ضربان", sub: "با هدف بازگرداندن و حفظ ریتم سینوسی" }
+    ],
+    s4_ref_rate: "ابزارها و اهداف درمانی کنترل ضربان",
+    s4_ref_rate_html: `
+      <div>• <strong>هدف درمانی:</strong> ضربان استراحت <strong>کمتر از ۱۱۰</strong> – یا <strong>کمتر از ۸۰ در دقیقه</strong> در صورت وجود علائم یا اختلال بطن چپ.</div>
+      <div>• <strong>انتخاب اول:</strong> بتابلوکر (بیزوپرولول، متوپرولول). احتیاط در جبران‌نشدگی حاد و آسم شدید.</div>
+      <div>• <strong>جایگزین:</strong> مسدودکننده کانال کلسیم (وراپامیل) در <strong>EF ≥ ۴۰٪</strong>. در EF کمتر از ۴۰٪ ممنوع است.</div>
+      <div>• <strong>داروی کمکی:</strong> دیگوکسین (همراه با بتابلوکر یا وراپامیل). در سالمندان و نارسایی کلیه سطح سرمی دیگوکسین را کنترل کنید.</div>
+    `,
+    s4_ref_rhythm: "ابزارهای کنترل ریتم و قانون ۲۴ ساعت (ESC 2024)",
+    s4_ref_rhythm_html: `
+      <div>• <strong>کاردیوورژن الکتریکی (قانون ۲۴ ساعت):</strong> ظرف <strong>۲۴ ساعت</strong> از شروع بدون ضدانعقاد قبلی – در غیر این صورت حداقل ۳ هفته ضدانعقاد مؤثر پیش از کاردیوورژن الزامی است.</div>
+      <div>• <strong>داروهای ضدآریتمی:</strong> دروندارون، آمیودارون، سوتالول، فلکاینید – <strong>شروع و پیگیری توسط متخصص قلب</strong>. در صورت دائمی شدن AF قطع شود.</div>
+      <div>• <strong>ابلیشن کاتتری:</strong> ایزولاسیون وریدهای ریوی توسط کاردیولوژیست.</div>
+    `,
+
+    s5_title: "پیگیری فردی‌شده و خلاصه پرونده",
+    s5_desc: "فاصله ویزیت بعدی را انتخاب کرده و متن نهایی را در پرونده کپی کنید.",
+    s5_interval: "فاصله زمانی پیگیری",
+    followups: [
+      { id: "3-6m", title: "هر ۳ تا ۶ ماه", sub: "بیماران شکننده، بیماری‌های همراه متعدد و خطر بالای عوارض" },
+      { id: "18m", title: "تا ۱/۵ سال", sub: "بیماران جوان‌تر، پایدار با عوامل خطر کم و بدون مصرف DOAC" }
+    ],
+    s5_journal: "متن آماده ثبت در پرونده",
+
+    j_head: "ارزیابی و مدیریت بر اساس الگوریتم CARE-AF",
+    j_triage: "سطح مراقبت",
+    j_triage_acute: "ارجاع به اورژانس (ناپایداری همودینامیک / علائم شدید / کاردیوورژن تحت‌حاد).",
+    j_triage_new: "مدیریت سرپایی. AF تازه‌تشخیص‌داده‌شده – آزمایش و اکوکاردیوگرافی درخواست شد.",
+    j_triage_pol: "مدیریت سرپایی.",
+    j_char: "طبقه‌بندی",
+    j_c: "C (بیماری‌های همراه)",
+    j_c_none: "بیماری همراه خاصی انتخاب نشده است.",
+    j_a: "A (پیشگیری از سکته)",
+    j_r: "R (علائم و ریتم)",
+    j_e: "E (پیگیری)",
+    j_not_set: "مشخص نشده"
+  }
+};
+
+let lang = 'sv';
+let currentStep = 0;
+
+const state = {
+  acute: false,
+  newaf: false,
+  aftype: 'parox',
+  ehra: 'II',
+  burden: '',
+  burdenNote: '',
+  comorbs: new Set(),
+  cha: new Set(),
+  rateFactors: new Set(),
+  rhythmFactors: new Set(),
+  strategy: 'rate',
+  followup: '3-6m'
+};
+
+function goStep(idx) {
+  currentStep = idx;
+  document.querySelectorAll('.step-panel').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  document.querySelectorAll('.step-tab').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+    el.classList.toggle('done', i < idx);
+  });
+  if (idx === 4) renderJournal();
+}
+
+function setLang(l) {
+  lang = l;
+  document.documentElement.lang = l;
+  document.documentElement.dir = l === 'fa' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('lang-' + l).classList.add('active');
+  updateAll();
+}
+
+function toggleBool(key) {
+  state[key] = !state[key];
+  updateAll();
+}
+
+function toggleSet(setName, id, group) {
+  const s = state[setName];
+  if (group === 'age') {
+    if (id === 'age75' && !s.has('age75')) s.delete('age65');
+    if (id === 'age65' && !s.has('age65')) s.delete('age75');
+  }
+  s.has(id) ? s.delete(id) : s.add(id);
+  updateAll();
+}
+
+function resetAll() {
+  state.acute = false;
+  state.newaf = false;
+  state.aftype = 'parox';
+  state.ehra = 'II';
+  state.burden = '';
+  state.burdenNote = '';
+  state.comorbs.clear();
+  state.cha.clear();
+  state.rateFactors.clear();
+  state.rhythmFactors.clear();
+  state.strategy = 'rate';
+  state.followup = '3-6m';
+  document.getElementById('burden-text').value = '';
+  goStep(0);
+  updateAll();
+}
+
+function updateAll() {
+  const t = I18N[lang];
+
+  // Static texts
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const k = el.getAttribute('data-i18n');
+    if (t[k]) el.textContent = t[k];
+  });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+    const k = el.getAttribute('data-i18n-ph');
+    if (t[k]) el.placeholder = t[k];
+  });
+
+  // Step 1: Triage
+  document.getElementById('card-acute').classList.toggle('selected', state.acute);
+  document.getElementById('card-newaf').classList.toggle('selected', state.newaf);
+
+  const alertEl = document.getElementById('triage-alert');
+  if (state.acute) {
+    alertEl.innerHTML = `<div class="banner banner-danger"><strong>!</strong><span>${t.alert_acute}</span></div>`;
+  } else if (state.newaf) {
+    alertEl.innerHTML = `<div class="banner banner-blue"><strong>i</strong><span>${t.alert_newaf}</span></div>`;
+  } else {
+    alertEl.innerHTML = `<div class="banner banner-ok"><strong>✓</strong><span>${t.alert_pol}</span></div>`;
+  }
+
+  // Step 1: AF Type pills
+  document.getElementById('pills-aftype').innerHTML = t.aftypes.map(item => `
+    <button type="button" class="pill ${state.aftype === item.id ? 'selected' : ''}"
+      onclick="state.aftype='${item.id}'; updateAll()">${item.label}</button>
+  `).join('');
+
+  // Step 1: EHRA
+  document.getElementById('grid-ehra').innerHTML = t.ehra.map(item => `
+    <div class="opt-card radio ${state.ehra === item.id ? 'selected' : ''}"
+      onclick="state.ehra='${item.id}'; updateAll()">
+      <div class="check-dot"></div>
+      <div>
+        <span class="opt-title">${item.title}</span>
+        <span class="opt-sub">${item.sub}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Step 1: Burden pills
+  document.getElementById('pills-burden').innerHTML = t.burdens.map((b, idx) => `
+    <button type="button" class="pill ${state.burden === String(idx) ? 'selected' : ''}"
+      onclick="state.burden = (state.burden === '${idx}' ? '' : '${idx}'); updateAll()">${b}</button>
+  `).join('');
+
+  // Step 2: Comorbidities
+  document.getElementById('grid-comorb').innerHTML = t.comorbs.map(item => `
+    <div class="opt-card ${state.comorbs.has(item.id) ? 'selected' : ''}"
+      onclick="toggleSet('comorbs', '${item.id}')">
+      <div class="check-dot"></div>
+      <div>
+        <span class="opt-title">${item.title}</span>
+        <span class="opt-sub">${item.sub}</span>
+      </div>
+    </div>
+  `).join('');
+
+  // Step 3: CHA2DS2-VA
+  let score = 0;
+  document.getElementById('grid-cha2ds2').innerHTML = t.cha.map(item => {
+    const active = state.cha.has(item.id);
+    if (active) score += item.pts;
+    return `
+      <div class="opt-card ${active ? 'selected' : ''}"
+        onclick="toggleSet('cha', '${item.id}', '${item.group || ''}')">
+        <div class="check-dot"></div>
+        <span class="opt-title">${item.title}</span>
+        <span class="badge-pts">+${item.pts}</span>
+      </div>
+    `;
+  }).join('');
+
+  const resEl = document.getElementById('stroke-result');
+  if (score >= 2) {
+    resEl.innerHTML = `
+      <div class="score-summary banner-ok">
+        <div><div style="font-weight:700;">${t.rec_high_t}</div><div style="font-size:0.83rem; margin-top:2px;">${t.rec_high_s}</div></div>
+        <div class="score-num">${score} <span style="font-size:0.8rem; font-weight:600;">${t.score_pts}</span></div>
+      </div>`;
+  } else if (score === 1) {
+    resEl.innerHTML = `
+      <div class="score-summary banner-warn">
+        <div><div style="font-weight:700;">${t.rec_mid_t}</div><div style="font-size:0.83rem; margin-top:2px;">${t.rec_mid_s}</div></div>
+        <div class="score-num">${score} <span style="font-size:0.8rem; font-weight:600;">${t.score_pts}</span></div>
+      </div>`;
+  } else {
+    resEl.innerHTML = `
+      <div class="score-summary" style="background:#f8fafc; border-color:var(--border); color:var(--text);">
+        <div><div style="font-weight:700;">${t.rec_low_t}</div><div style="font-size:0.83rem; color:var(--muted); margin-top:2px;">${t.rec_low_s}</div></div>
+        <div class="score-num">${score} <span style="font-size:0.8rem; font-weight:600;">${t.score_pts}</span></div>
+      </div>`;
+  }
+
+  document.getElementById('s3-ref-body').innerHTML = t.s3_ref_html;
+
+  // Step 4: Factors & Strategy
+  document.getElementById('factors-rate').innerHTML = t.rate_factors.map((f, i) => `
+    <label class="mini-check">
+      <input type="checkbox" ${state.rateFactors.has(i) ? 'checked' : ''} onchange="toggleSet('rateFactors', ${i})" />
+      <span>${f}</span>
+    </label>
+  `).join('');
+
+  document.getElementById('factors-rhythm').innerHTML = t.rhythm_factors.map((f, i) => `
+    <label class="mini-check">
+      <input type="checkbox" ${state.rhythmFactors.has(i) ? 'checked' : ''} onchange="toggleSet('rhythmFactors', ${i})" />
+      <span>${f}</span>
+    </label>
+  `).join('');
+
+  document.getElementById('grid-strategy').innerHTML = t.strategies.map(item => `
+    <div class="opt-card radio ${state.strategy === item.id ? 'selected' : ''}"
+      onclick="state.strategy='${item.id}'; updateAll()">
+      <div class="check-dot"></div>
+      <div>
+        <span class="opt-title">${item.title}</span>
+        <span class="opt-sub">${item.sub}</span>
+      </div>
+    </div>
+  `).join('');
+
+  document.getElementById('s4-ref-rate-body').innerHTML = t.s4_ref_rate_html;
+  document.getElementById('s4-ref-rhythm-body').innerHTML = t.s4_ref_rhythm_html;
+
+  // Step 5: Followup
+  document.getElementById('grid-followup').innerHTML = t.followups.map(item => `
+    <div class="opt-card radio ${state.followup === item.id ? 'selected' : ''}"
+      onclick="state.followup='${item.id}'; updateAll()">
+      <div class="check-dot"></div>
+      <div>
+        <span class="opt-title">${item.title}</span>
+        <span class="opt-sub">${item.sub}</span>
+      </div>
+    </div>
+  `).join('');
+
+  renderJournal();
+}
+
+function renderJournal() {
+  const t = I18N[lang];
+  const triageTxt = state.acute ? t.j_triage_acute : (state.newaf ? t.j_triage_new : t.j_triage_pol);
+  const afObj = t.aftypes.find(x => x.id === state.aftype);
+  const burdenParts = [];
+  if (state.burden !== '' && t.burdens[Number(state.burden)]) burdenParts.push(t.burdens[Number(state.burden)]);
+  if (state.burdenNote.trim()) burdenParts.push(state.burdenNote.trim());
+  const burdenTxt = burdenParts.length ? ` (${burdenParts.join(' – ')})` : '';
+
+  const comorbList = t.comorbs.filter(c => state.comorbs.has(c.id)).map(c => c.title);
+  const comorbTxt = comorbList.length ? comorbList.join(', ') : t.j_c_none;
+
+  let score = 0;
+  const chaList = [];
+  t.cha.forEach(c => {
+    if (state.cha.has(c.id)) {
+      score += c.pts;
+      chaList.push(`${c.title} (+${c.pts})`);
+    }
+  });
+  const strokeRec = score >= 2 ? t.rec_high_t : (score === 1 ? t.rec_mid_t : t.rec_low_t);
+  const stratObj = t.strategies.find(s => s.id === state.strategy);
+  const fuObj = t.followups.find(f => f.id === state.followup);
+
+  const text = `${t.j_head}
+• ${t.j_triage}: ${triageTxt}
+• ${t.j_char}: ${afObj ? afObj.label : ''}, EHRA ${state.ehra}${burdenTxt}
+• ${t.j_c}: ${comorbTxt}
+• ${t.j_a}: CHA₂DS₂-VA ${score} ${t.score_pts}${chaList.length ? ' [' + chaList.join(', ') + ']' : ''} → ${strokeRec}
+• ${t.j_r}: ${stratObj ? stratObj.title : t.j_not_set}
+• ${t.j_e}: ${fuObj ? fuObj.title + ' (' + fuObj.sub + ')' : t.j_not_set}`;
+
+  document.getElementById('journal-output').textContent = text;
+}
+
+function copyJournal() {
+  const txt = document.getElementById('journal-output').textContent;
+  navigator.clipboard.writeText(txt).then(() => {
+    const btn = document.getElementById('copy-btn');
+    btn.textContent = I18N[lang].copied;
+    setTimeout(() => { btn.textContent = I18N[lang].copy; }, 1800);
+  });
+}
+
+updateAll();
+</script>
 </body>
 </html>
